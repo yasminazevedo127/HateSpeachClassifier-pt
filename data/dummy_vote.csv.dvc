@@ -1,0 +1,5 @@
+outs:
+- md5: ab7b4ab4bf8da836807cd990a3309c00
+  size: 6382680
+  hash: md5
+  path: dummy_vote.csv
