@@ -10,12 +10,20 @@ from pathlib import Path
 from transformers import AutoTokenizer, DataCollatorWithPadding, Trainer, TrainingArguments, set_seed
 from datasets import Dataset
 
-# Importações locais do pacote 'src'
 from src.models import BerTimbauTransferLearning
-from src.utils import load_table, multilabel_split, compute_pos_weight, tune_thresholds
+from src.utils import load_table, compute_pos_weight
 
-# Evita avisos de paralelismo do tokenizers no console
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
+
+# Definição explícita dos 13 rótulos do projeto
+LABEL_COLS = [
+    'aggressive', 'hate', 'ageism', 'aporophobia', 'body_shame', 
+    'capacitism', 'lgbtphobia', 'political', 'racism', 
+    'religious_intolerance', 'misogyny', 'xenophobia', 'other'
+]
+
+# Classes raras com menos de 100 amostras a serem mescladas sob 'other'
+RARE_COLS = ['ageism', 'aporophobia', 'capacitism', 'religious_intolerance']
 
 def parse_args():
     parser = argparse.ArgumentParser(description="Pipeline de Treinamento Autônomo para o BerTimbau")
@@ -41,26 +49,34 @@ class WeightedBCETrainer(Trainer):
         loss = nn.BCEWithLogitsLoss(pos_weight=pw)(logits.float(), labels)
         return (loss, {"logits": logits}) if return_outputs else loss
 
+def preprocess_data(df):
+    # Garante tipo numérico
+    for col in LABEL_COLS:
+        df[col] = pd.to_numeric(df[col], errors='coerce').fillna(0).astype(int)
+    
+    # Agrupa classes raras sob 'other' e zera as originais
+    mask_rare = df[RARE_COLS].sum(axis=1) > 0
+    df.loc[mask_rare, 'other'] = 1
+    df.loc[mask_rare, RARE_COLS] = 0
+    return df
+
 def main():
     args = parse_args()
     set_seed(args.seed)
     
-    # Inicializa o logger do Weights & Biases
     wandb.init(project="HateSpeachClassifier-pt", job_type="hpc-train", config=vars(args))
     
-    print("Carregando tabelas de dados...")
+    print("Carregando e limpando dados...")
     df = load_table(args.train_path)
-    label_cols = [c for c in df.columns if c != "text"]
-    df[label_cols] = df[label_cols].astype(int)
+    df = preprocess_data(df)
 
     print("Processando e tokenizando os textos...")
     tokenizer = AutoTokenizer.from_pretrained(args.model_name)
     collator = DataCollatorWithPadding(tokenizer)
 
-    # Criação do dataset
     dataset = Dataset.from_dict({
         "text": df["text"].astype(str).tolist(),
-        "labels": df[label_cols].values.astype("float32").tolist()
+        "labels": df[LABEL_COLS].values.astype("float32").tolist()
     })
     tokenized_ds = dataset.map(
         lambda b: tokenizer(b["text"], truncation=True, max_length=128),
@@ -68,11 +84,10 @@ def main():
         remove_columns=["text"]
     )
 
-    # Modelo e Pesos de Positivo
-    model = BerTimbauTransferLearning(model_name=args.model_name, num_labels=len(label_cols))
-    pos_weight = compute_pos_weight(df[label_cols].values)
+    model = BerTimbauTransferLearning(model_name=args.model_name, num_labels=len(LABEL_COLS))
+    pos_weight = compute_pos_weight(df[LABEL_COLS].values)
 
-    training_args = TrainingArguments(
+    training_args = TrainingArguments( 
         output_dir="./tmp_checkpoints",
         num_train_epochs=args.epochs,
         per_device_train_batch_size=args.batch_size,
@@ -97,7 +112,6 @@ def main():
     print("Iniciando treinamento...")
     trainer.train()
 
-    # Salva o modelo e configurações necessárias para inferência futura
     out_path = Path(args.output_dir)
     out_path.mkdir(parents=True, exist_ok=True)
     
@@ -107,15 +121,15 @@ def main():
     meta = {
         "model_kwargs": {
             "model_name": args.model_name,
-            "num_labels": len(label_cols)
+            "num_labels": len(LABEL_COLS)
         },
-        "labels": label_cols,
-        "thresholds": [0.5] * len(label_cols)
+        "labels": LABEL_COLS,
+        "thresholds": [0.5] * len(LABEL_COLS)
     }
     (out_path / "config.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False))
     tokenizer.save_pretrained(out_path)
     
-    print(f"Treinamento concluído! Modelo salvo com sucesso em: {args.output_dir}")
+    print(f"Sucesso! Salvo em: {args.output_dir}")
     wandb.finish()
 
 if __name__ == "__main__":
