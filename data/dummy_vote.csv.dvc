@@ -1,5 +1,5 @@
 outs:
-- md5: ab7b4ab4bf8da836807cd990a3309c00
-  size: 6382680
+- md5: d8be2a6ba4a7ffec3e03093e7e005c86
+  size: 6367040
   hash: md5
   path: dummy_vote.csv
