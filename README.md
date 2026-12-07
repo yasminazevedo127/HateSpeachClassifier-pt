@@ -61,3 +61,57 @@ python evaluate_pipeline.py --test_path data/test.csv --model_dir final_model
 
 ## 📊 Monitoramento (Weights & Biases)
 Todos os experimentos são monitorados de forma integrada no **W&B**. Certifique-se de que sua chave esteja ativa no arquivo `.env` para o correto envio dos logs durante as execuções em HPC.
+
+---
+
+## Execução em Container (Docker / Supercomputador HPC)
+
+O projeto inclui `Dockerfile`, `.dockerignore` e o script `run_hpc.sh` com suporte automático a **Apptainer / Singularity** (padrão em supercomputadores) e **Docker**, além de cabeçalhos `#SBATCH` para **Slurm**.
+
+### 1. Construir a imagem Docker
+Em máquinas `x86_64` (ou diretamente no servidor de build):
+```bash
+docker build -t hatespeech-pt:latest .
+```
+> **Dica para Mac Apple Silicon (ARM64):** se você construir a imagem localmente para rodar em um supercomputador `x86_64`, especifique a plataforma alvo:
+> ```bash
+> docker build --platform linux/amd64 -t hatespeech-pt:latest .
+> ```
+
+### 2. Converter para `.sif` (Apptainer / Singularity no HPC)
+Se o cluster possuir acesso a um registry Docker:
+```bash
+apptainer pull hatespeech-pt.sif docker://<seu-registry>/hatespeech-pt:latest
+```
+Ou, transferindo a imagem via arquivo `.tar` (sem precisar de registry):
+```bash
+# Na máquina local:
+docker save -o hatespeech-pt.tar hatespeech-pt:latest
+
+# No supercomputador:
+apptainer build hatespeech-pt.sif docker-archive://hatespeech-pt.tar
+```
+
+### 3. Executar via Slurm ou Shell (`.sh`)
+Ajuste os parâmetros `#SBATCH` no topo de `run_hpc.sh` (`--partition`, `--account`, `--gres`, etc.) se necessário e execute:
+
+```bash
+# Submeter via Slurm (padrão: executa validate -> train -> evaluate)
+sbatch run_hpc.sh
+
+# Submeter apenas um estágio específico
+PIPELINE=train sbatch run_hpc.sh
+
+# Ou executar diretamente via shell
+./run_hpc.sh validate
+./run_hpc.sh train
+./run_hpc.sh evaluate
+./run_hpc.sh all
+```
+
+### 4. Nós de computação sem acesso à internet
+Em clusters onde os nós de GPU não têm acesso externo, execute `dvc pull` e faça o pré-cache do modelo HuggingFace no nó de login antes de submeter o job, e ative o modo offline do W&B:
+```bash
+RUN_DVC_PULL=true ./run_hpc.sh dvc-pull
+WANDB_MODE=offline sbatch run_hpc.sh
+```
