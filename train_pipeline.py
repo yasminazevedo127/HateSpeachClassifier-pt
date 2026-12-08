@@ -7,7 +7,7 @@ import torch
 import torch.nn as nn
 import wandb
 from pathlib import Path
-from transformers import AutoTokenizer, DataCollatorWithPadding, Trainer, TrainerCallback, TrainingArguments, set_seed
+from transformers import AutoTokenizer, DataCollatorWithPadding, Trainer, TrainingArguments, set_seed
 from datasets import Dataset
 
 from src.models import BerTimbauTransferLearning
@@ -51,28 +51,12 @@ def _add_accuracy_metrics(metrics, y_true, probs, thr):
     metrics["subset_accuracy"] = float((pred == y_true).all(axis=1).mean())
     return metrics
 
-class TrainMetricsCallback(TrainerCallback):
-    def __init__(self, trainer):
-        self.trainer = trainer
-
-    def on_epoch_end(self, args, state, control, **kwargs):
-        if not self.trainer._train_probs:
-            return
-        probs = np.concatenate(self.trainer._train_probs, axis=0)
-        y_true = np.concatenate(self.trainer._train_labels, axis=0).astype(int)
-        self.trainer._train_probs.clear()
-        self.trainer._train_labels.clear()
-        metrics = multilabel_metrics(y_true, probs, thr=0.5)
-        _add_accuracy_metrics(metrics, y_true, probs, thr=0.5)
-        self.trainer.log({f"train_{k}": float(v) for k, v in metrics.items()})
-
 class WeightedBCETrainer(Trainer):
     def __init__(self, *args, pos_weight=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.pos_weight = pos_weight
         self._train_probs = []
         self._train_labels = []
-        self.add_callback(TrainMetricsCallback(self))
 
     def compute_loss(self, model, inputs, return_outputs=False, **kwargs):
         labels = inputs["labels"].float()
@@ -85,6 +69,18 @@ class WeightedBCETrainer(Trainer):
         pw = self.pos_weight.to(logits.device) if self.pos_weight is not None else None
         loss = nn.BCEWithLogitsLoss(pos_weight=pw)(logits.float(), labels)
         return (loss, {"logits": logits}) if return_outputs else loss
+
+    def log(self, logs, *args, **kwargs):
+        if "loss" in logs and self._train_probs:
+            probs = np.concatenate(self._train_probs, axis=0)
+            y_true = np.concatenate(self._train_labels, axis=0).astype(int)
+            self._train_probs.clear()
+            self._train_labels.clear()
+            metrics = _add_accuracy_metrics(
+                multilabel_metrics(y_true, probs, thr=0.5), y_true, probs, thr=0.5
+            )
+            logs = {**logs, **{f"train_{k}": float(v) for k, v in metrics.items()}}
+        return super().log(logs, *args, **kwargs)
 
 def preprocess_data(df):
     # Garante tipo numérico
