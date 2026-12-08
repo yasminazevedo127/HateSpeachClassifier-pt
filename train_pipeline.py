@@ -1,5 +1,6 @@
 import os
 import argparse
+import inspect
 import json
 import numpy as np
 import pandas as pd
@@ -164,19 +165,22 @@ def main():
     model = BerTimbauTransferLearning(**model_kwargs)
     pos_weight = compute_pos_weight(df[LABEL_COLS].values, max_weight=args.max_pos_weight)
 
+    ta_params = inspect.signature(TrainingArguments.__init__).parameters
+    warmup_kwarg = {"warmup_ratio": 0.1} if "warmup_ratio" in ta_params else {"warmup_steps": 0.1}
+
     training_args = TrainingArguments( 
         output_dir="./tmp_checkpoints",
         num_train_epochs=args.epochs,
         per_device_train_batch_size=args.batch_size,
         learning_rate=args.lr,
         weight_decay=args.weight_decay,
-        warmup_ratio=0.1,
         save_strategy="no",
         logging_strategy="epoch",
         remove_unused_columns=False,
         fp16=torch.cuda.is_available(),
         report_to="wandb",
-        seed=args.seed
+        seed=args.seed,
+        **warmup_kwarg,
     )
 
     trainer = WeightedBCETrainer(

@@ -1,5 +1,6 @@
 import os
 import argparse
+import inspect
 import json
 import shutil
 import numpy as np
@@ -182,6 +183,8 @@ def main():
 
     tmp_dir = Path("./tmp_validation_checkpoints") / run_id
     use_early_stopping = args.early_stopping_patience > 0
+    ta_params = inspect.signature(TrainingArguments.__init__).parameters
+    warmup_kwarg = {"warmup_ratio": 0.1} if "warmup_ratio" in ta_params else {"warmup_steps": 0.1}
 
     training_args = TrainingArguments(
         output_dir=str(tmp_dir),
@@ -190,20 +193,19 @@ def main():
         per_device_eval_batch_size=64,
         learning_rate=args.lr,
         weight_decay=args.weight_decay,
-        warmup_ratio=0.1,
         eval_strategy="epoch",
         save_strategy="epoch" if use_early_stopping else "no",
         save_total_limit=1 if use_early_stopping else None,
         load_best_model_at_end=use_early_stopping,
         metric_for_best_model="eval_f1_macro" if use_early_stopping else None,
         greater_is_better=True if use_early_stopping else None,
-        save_safetensors=False,
         logging_strategy="epoch",
         remove_unused_columns=False,
         label_names=["labels"],
         fp16=torch.cuda.is_available(),
         report_to="wandb",
-        seed=args.seed
+        seed=args.seed,
+        **warmup_kwarg,
     )
 
     callbacks = (

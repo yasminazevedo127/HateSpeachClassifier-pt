@@ -14,3 +14,5 @@ validation_model/
 final_model/
 *.out
 *.err
+.vscode/
+pyrefly.toml
