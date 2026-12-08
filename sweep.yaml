@@ -1,0 +1,41 @@
+project: HateSpeachClassifier-pt
+program: validation_pipeline.py
+method: bayes
+metric:
+  name: val_tuned/f1_macro
+  goal: maximize
+command:
+  - ${env}
+  - python
+  - ${program}
+  - --skip_save
+  - ${args}
+parameters:
+  lr:
+    distribution: log_uniform_values
+    min: 0.00005
+    max: 0.003
+  batch_size:
+    values: [32, 64]
+  epochs:
+    values: [8, 12]
+  max_pos_weight:
+    values: [3.0, 5.0, 10.0, 20.0]
+  hidden_dim:
+    values: [0, 128, 256, 512]
+  dropout:
+    values: [0.2, 0.3, 0.4, 0.5]
+  num_last_layers:
+    values: [1, 4, 6]
+  pooling:
+    values: ["mean", "mean_max"]
+  weight_decay:
+    value: 0.01
+  num_dropout_samples:
+    value: 4
+  max_length:
+    value: 128
+  val_size:
+    value: 0.20
+  seed:
+    value: 42

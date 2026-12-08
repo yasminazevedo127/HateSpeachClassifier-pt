@@ -39,10 +39,19 @@ VAL_SIZE="${VAL_SIZE:-0.20}"
 EPOCHS="${EPOCHS:-10}"
 BATCH_SIZE="${BATCH_SIZE:-32}"
 LR="${LR:-2e-5}"
+WEIGHT_DECAY="${WEIGHT_DECAY:-0.01}"
+MAX_LENGTH="${MAX_LENGTH:-128}"
+MAX_POS_WEIGHT="${MAX_POS_WEIGHT:-20.0}"
+NUM_LAST_LAYERS="${NUM_LAST_LAYERS:-4}"
+POOLING="${POOLING:-mean_max}"
+HIDDEN_DIM="${HIDDEN_DIM:-256}"
+DROPOUT="${DROPOUT:-0.3}"
+NUM_DROPOUT_SAMPLES="${NUM_DROPOUT_SAMPLES:-4}"
 SEED="${SEED:-42}"
 VAL_OUTPUT_DIR="${VAL_OUTPUT_DIR:-validation_model}"
 FINAL_OUTPUT_DIR="${FINAL_OUTPUT_DIR:-final_model}"
 EVAL_MODEL_DIR="${EVAL_MODEL_DIR:-$FINAL_OUTPUT_DIR}"
+THRESHOLDS_FROM="${THRESHOLDS_FROM:-}"
 
 # Diretórios de cache persistentes e graváveis no host
 mkdir -p \
@@ -164,20 +173,44 @@ run_validate() {
         --epochs "$EPOCHS" \
         --batch_size "$BATCH_SIZE" \
         --lr "$LR" \
+        --weight_decay "$WEIGHT_DECAY" \
+        --max_length "$MAX_LENGTH" \
+        --max_pos_weight "$MAX_POS_WEIGHT" \
+        --num_last_layers "$NUM_LAST_LAYERS" \
+        --pooling "$POOLING" \
+        --hidden_dim "$HIDDEN_DIM" \
+        --dropout "$DROPOUT" \
+        --num_dropout_samples "$NUM_DROPOUT_SAMPLES" \
         --output_dir "$VAL_OUTPUT_DIR" \
         --seed "$SEED"
 }
 
 run_train() {
     echo ">>> Executando pipeline de treinamento..."
+    local extra_args=()
+    if [[ -n "$THRESHOLDS_FROM" && "$THRESHOLDS_FROM" != "none" ]]; then
+        extra_args+=(--thresholds_from "$THRESHOLDS_FROM")
+    elif [[ -z "$THRESHOLDS_FROM" && -f "$PROJECT_DIR/$VAL_OUTPUT_DIR/config.json" ]]; then
+        extra_args+=(--thresholds_from "$VAL_OUTPUT_DIR/config.json")
+    fi
+
     run_in_container python train_pipeline.py \
         --model_name "$MODEL_NAME" \
         --train_path "$TRAIN_PATH" \
         --epochs "$EPOCHS" \
         --batch_size "$BATCH_SIZE" \
         --lr "$LR" \
+        --weight_decay "$WEIGHT_DECAY" \
+        --max_length "$MAX_LENGTH" \
+        --max_pos_weight "$MAX_POS_WEIGHT" \
+        --num_last_layers "$NUM_LAST_LAYERS" \
+        --pooling "$POOLING" \
+        --hidden_dim "$HIDDEN_DIM" \
+        --dropout "$DROPOUT" \
+        --num_dropout_samples "$NUM_DROPOUT_SAMPLES" \
         --output_dir "$FINAL_OUTPUT_DIR" \
-        --seed "$SEED"
+        --seed "$SEED" \
+        ${extra_args[@]+"${extra_args[@]}"}
 }
 
 run_evaluate() {

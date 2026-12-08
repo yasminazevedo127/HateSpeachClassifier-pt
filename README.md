@@ -115,3 +115,20 @@ Em clusters onde os nós de GPU não têm acesso externo, execute `dvc pull` e f
 RUN_DVC_PULL=true ./run_hpc.sh dvc-pull
 WANDB_MODE=offline sbatch run_hpc.sh
 ```
+
+### 5. Busca de Hiperparâmetros (W&B Sweep no HPC)
+Se os nós de computação possuírem acesso à internet para se comunicar com o W&B, você pode otimizar `lr`, `batch_size`, `epochs`, `weight_decay`, `num_last_layers`, `pooling`, `hidden_dim`, `dropout`, `num_dropout_samples` e `max_pos_weight` usando `sweep.yaml` e `run_sweep_hpc.sh`:
+
+```bash
+# 1. Criar o Sweep uma única vez (no nó de login) e copiar o SWEEP_ID gerado:
+./run_sweep_hpc.sh init
+
+# 2. Submeter via Slurm (20 execuções no agente):
+SWEEP_ID=entidade/HateSpeachClassifier-pt/xxxxxxxx SWEEP_COUNT=20 sbatch run_sweep_hpc.sh
+
+# Opcional: rodar 2 agentes em paralelo (2 GPUs simultâneas via Slurm Array)
+SWEEP_ID=entidade/HateSpeachClassifier-pt/xxxxxxxx SWEEP_COUNT=10 sbatch --array=1-2 run_sweep_hpc.sh
+
+# Ou rodar diretamente no shell:
+./run_sweep_hpc.sh entidade/HateSpeachClassifier-pt/xxxxxxxx
+```

@@ -8,7 +8,7 @@ import torch.nn as nn
 import wandb
 from pathlib import Path
 from sklearn.metrics import f1_score, precision_score, recall_score, average_precision_score, roc_auc_score
-from transformers import AutoTokenizer, DataCollatorWithPadding, Trainer, TrainingArguments, set_seed
+from transformers import AutoTokenizer, DataCollatorWithPadding, Trainer, TrainerCallback, TrainingArguments, set_seed
 from datasets import Dataset
 
 from src.models import BerTimbauTransferLearning
@@ -32,20 +32,50 @@ def parse_args():
     parser.add_argument("--epochs", type=int, default=10, help="Número máximo de épocas")
     parser.add_argument("--batch_size", type=int, default=32, help="Tamanho do batch")
     parser.add_argument("--lr", type=float, default=2e-5, help="Taxa de aprendizado")
+    parser.add_argument("--weight_decay", type=float, default=0.01, help="Weight decay do otimizador")
+    parser.add_argument("--max_length", type=int, default=128, help="Comprimento máximo de tokens")
+    parser.add_argument("--max_pos_weight", type=float, default=20.0, help="Limite máximo do pos_weight na BCE")
+    parser.add_argument("--num_last_layers", type=int, default=4, help="Número de últimas camadas do BERT ponderadas")
+    parser.add_argument("--pooling", type=str, default="mean_max", choices=["mean", "mean_max"], help="Tipo de pooling")
+    parser.add_argument("--hidden_dim", type=int, default=256, help="Dimensão da camada oculta (0 para linear direta)")
+    parser.add_argument("--dropout", type=float, default=0.3, help="Taxa de dropout da cabeça")
+    parser.add_argument("--num_dropout_samples", type=int, default=4, help="Número de amostras de multi-sample dropout")
     parser.add_argument("--output_dir", type=str, default="validation_model", help="Diretório de saída")
     parser.add_argument("--seed", type=int, default=42, help="Seed global")
+    parser.add_argument("--skip_save", action="store_true", help="Não salva head.pt/tokenizer em disco (útil em W&B Sweeps)")
     return parser.parse_args()
+
+class TrainMetricsCallback(TrainerCallback):
+    def __init__(self, trainer):
+        self.trainer = trainer
+
+    def on_epoch_end(self, args, state, control, **kwargs):
+        if not self.trainer._train_probs:
+            return
+        probs = np.concatenate(self.trainer._train_probs, axis=0)
+        y_true = np.concatenate(self.trainer._train_labels, axis=0).astype(int)
+        self.trainer._train_probs.clear()
+        self.trainer._train_labels.clear()
+        metrics = multilabel_metrics(y_true, probs, thr=0.5)
+        _add_accuracy_metrics(metrics, y_true, probs, thr=0.5)
+        self.trainer.log({f"train_{k}": float(v) for k, v in metrics.items()})
 
 class WeightedBCETrainer(Trainer):
     def __init__(self, *args, pos_weight=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.pos_weight = pos_weight
+        self._train_probs = []
+        self._train_labels = []
+        self.add_callback(TrainMetricsCallback(self))
 
     def compute_loss(self, model, inputs, return_outputs=False, **kwargs):
         labels = inputs["labels"].float()
         model_inputs = {k: v for k, v in inputs.items() if k != "labels"}
         outputs = model(**model_inputs)
         logits = outputs.logits if hasattr(outputs, "logits") else outputs
+        if model.training:
+            self._train_probs.append(torch.sigmoid(logits.detach().float()).cpu().numpy())
+            self._train_labels.append(labels.detach().cpu().numpy())
         pw = self.pos_weight.to(logits.device) if self.pos_weight is not None else None
         loss = nn.BCEWithLogitsLoss(pos_weight=pw)(logits.float(), labels)
         return (loss, {"logits": logits}) if return_outputs else loss
@@ -78,7 +108,12 @@ def main():
     args = parse_args()
     set_seed(args.seed)
     
-    wandb.init(project="HateSpeachClassifier-pt", job_type="validation-tuning", config=vars(args))
+    is_sweep = bool(os.environ.get("WANDB_SWEEP_ID"))
+    if is_sweep:
+        wandb.init(job_type="validation-sweep", config=vars(args))
+    else:
+        wandb.init(project="HateSpeachClassifier-pt", job_type="validation-tuning", config=vars(args))
+    run_id = wandb.run.id if wandb.run is not None else "local"
     
     print("Carregando e limpando dados...")
     full_train_df = load_table(args.train_path)
@@ -95,21 +130,30 @@ def main():
             "text": df["text"].astype(str).tolist(),
             "labels": df[LABEL_COLS].values.astype("float32").tolist()
         })
-        return ds.map(lambda b: tokenizer(b["text"], truncation=True, max_length=128), batched=True, remove_columns=["text"])
+        return ds.map(lambda b: tokenizer(b["text"], truncation=True, max_length=args.max_length), batched=True, remove_columns=["text"])
 
     train_ds = tokenize_df(train_df)
     val_ds = tokenize_df(val_df)
 
-    model = BerTimbauTransferLearning(model_name=args.model_name, num_labels=len(LABEL_COLS))
-    pos_weight = compute_pos_weight(train_df[LABEL_COLS].values)
+    model_kwargs = {
+        "model_name": args.model_name,
+        "num_labels": len(LABEL_COLS),
+        "num_last_layers": args.num_last_layers,
+        "pooling": args.pooling,
+        "hidden_dim": args.hidden_dim,
+        "dropout": args.dropout,
+        "num_dropout_samples": args.num_dropout_samples,
+    }
+    model = BerTimbauTransferLearning(**model_kwargs)
+    pos_weight = compute_pos_weight(train_df[LABEL_COLS].values, max_weight=args.max_pos_weight)
 
     training_args = TrainingArguments(
-        output_dir="./tmp_validation_checkpoints",
+        output_dir=str(Path("./tmp_validation_checkpoints") / run_id),
         num_train_epochs=args.epochs,
         per_device_train_batch_size=args.batch_size,
         per_device_eval_batch_size=64,
         learning_rate=args.lr,
-        weight_decay=0.01,
+        weight_decay=args.weight_decay,
         eval_strategy="epoch",
         save_strategy="no",
         logging_strategy="epoch",
@@ -202,21 +246,22 @@ def main():
     }
     wandb.log(log_payload)
 
-    out_path = Path(args.output_dir)
-    out_path.mkdir(parents=True, exist_ok=True)
-    
-    torch.save({n: p.detach().cpu() for n, p in model.named_parameters() if p.requires_grad}, out_path / "head.pt")
-    
-    meta = {
-        "model_kwargs": {
-            "model_name": args.model_name,
-            "num_labels": len(LABEL_COLS)
-        },
-        "labels": LABEL_COLS,
-        "thresholds": [float(t) for t in tuned_thrs]
-    }
-    (out_path / "config.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False))
-    tokenizer.save_pretrained(out_path)
+    if not args.skip_save:
+        out_path = Path(args.output_dir) / run_id if is_sweep else Path(args.output_dir)
+        out_path.mkdir(parents=True, exist_ok=True)
+        
+        torch.save({n: p.detach().cpu() for n, p in model.named_parameters() if p.requires_grad}, out_path / "head.pt")
+        
+        meta = {
+            "model_kwargs": model_kwargs,
+            "max_length": args.max_length,
+            "labels": LABEL_COLS,
+            "thresholds": [float(t) for t in tuned_thrs]
+        }
+        (out_path / "config.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False))
+        tokenizer.save_pretrained(out_path)
+    else:
+        print("Salvamento em disco ignorado (--skip_save).")
     
     print("Sucesso!")
     wandb.finish()
