@@ -7,6 +7,7 @@ import torch
 import torch.nn as nn
 import wandb
 from pathlib import Path
+from sklearn.metrics import f1_score, precision_score, recall_score, average_precision_score, roc_auc_score
 from transformers import AutoTokenizer, DataCollatorWithPadding, Trainer, TrainingArguments, set_seed
 from datasets import Dataset
 
@@ -41,12 +42,29 @@ class WeightedBCETrainer(Trainer):
         self.pos_weight = pos_weight
 
     def compute_loss(self, model, inputs, return_outputs=False, **kwargs):
-        labels = inputs.pop("labels").float()
-        outputs = model(**inputs)
+        labels = inputs["labels"].float()
+        model_inputs = {k: v for k, v in inputs.items() if k != "labels"}
+        outputs = model(**model_inputs)
         logits = outputs.logits if hasattr(outputs, "logits") else outputs
         pw = self.pos_weight.to(logits.device) if self.pos_weight is not None else None
         loss = nn.BCEWithLogitsLoss(pos_weight=pw)(logits.float(), labels)
         return (loss, {"logits": logits}) if return_outputs else loss
+
+def _add_accuracy_metrics(metrics, y_true, probs, thr):
+    pred = (probs >= thr).astype(int)
+    metrics["hamming_accuracy"] = float(1.0 - metrics["hamming_loss"])
+    metrics["subset_accuracy"] = float((pred == y_true).all(axis=1).mean())
+    return metrics
+
+def compute_metrics(eval_pred):
+    logits, labels = eval_pred
+    if isinstance(logits, tuple):
+        logits = logits[0]
+    probs = torch.sigmoid(torch.from_numpy(np.asarray(logits)).float()).numpy()
+    y_true = np.asarray(labels).astype(int)
+    metrics = multilabel_metrics(y_true, probs, thr=0.5)
+    _add_accuracy_metrics(metrics, y_true, probs, thr=0.5)
+    return {k: float(v) for k, v in metrics.items()}
 
 def preprocess_data(df):
     for col in LABEL_COLS:
@@ -96,6 +114,7 @@ def main():
         save_strategy="no",
         logging_strategy="epoch",
         remove_unused_columns=False,
+        label_names=["labels"],
         fp16=torch.cuda.is_available(),
         report_to="wandb",
         seed=args.seed
@@ -107,6 +126,7 @@ def main():
         train_dataset=train_ds,
         eval_dataset=val_ds,
         data_collator=collator,
+        compute_metrics=compute_metrics,
         pos_weight=pos_weight
     )
 
@@ -130,8 +150,57 @@ def main():
     y_val = val_df[LABEL_COLS].values
 
     tuned_thrs = tune_thresholds(y_val, probs)
-    metrics_tuned = multilabel_metrics(y_val, probs, thr=tuned_thrs)
-    print(f"F1 Macro (Limiares Otimizados): {metrics_tuned['f1_macro']:.4f}")
+    metrics_default = _add_accuracy_metrics(
+        multilabel_metrics(y_val, probs, thr=0.5), y_val, probs, thr=0.5
+    )
+    metrics_tuned = _add_accuracy_metrics(
+        multilabel_metrics(y_val, probs, thr=tuned_thrs), y_val, probs, thr=tuned_thrs
+    )
+
+    print("\n--- Métricas de Validação (Limiares Otimizados) ---")
+    for k, v in metrics_tuned.items():
+        print(f"{k}: {v:.4f}")
+
+    pred_default = (probs >= 0.5).astype(int)
+    pred_tuned = (probs >= tuned_thrs).astype(int)
+    columns = [
+        "label", "support", "threshold", "f1_default_0.5",
+        "f1_tuned", "precision_tuned", "recall_tuned", "ap", "roc_auc"
+    ]
+    all_rows = []
+    for j, label in enumerate(LABEL_COLS):
+        y_col = y_val[:, j]
+        support = int(y_col.sum())
+        has_both_classes = 0 < support < len(y_val)
+        ap_val = float(average_precision_score(y_col, probs[:, j])) if has_both_classes else None
+        roc_val = float(roc_auc_score(y_col, probs[:, j])) if has_both_classes else None
+        all_rows.append([
+            label,
+            support,
+            float(tuned_thrs[j]),
+            float(f1_score(y_col, pred_default[:, j], zero_division=0)),
+            float(f1_score(y_col, pred_tuned[:, j], zero_division=0)),
+            float(precision_score(y_col, pred_tuned[:, j], zero_division=0)),
+            float(recall_score(y_col, pred_tuned[:, j], zero_division=0)),
+            ap_val,
+            roc_val,
+        ])
+
+    full_table = wandb.Table(columns=columns, data=all_rows)
+    active_table = wandb.Table(columns=columns, data=[r for r in all_rows if r[1] > 0])
+
+    log_payload = {
+        **{f"val_tuned/{k}": float(v) for k, v in metrics_tuned.items()},
+        **{f"val_default/{k}": float(v) for k, v in metrics_default.items()},
+        "val/per_class_metrics": full_table,
+        "val/f1_per_class_chart": wandb.plot.bar(
+            active_table, "label", "f1_tuned", title="F1-Score por Classe (Limiares Calibrados)"
+        ),
+        "val/thresholds_chart": wandb.plot.bar(
+            active_table, "label", "threshold", title="Limiares Calibrados por Classe"
+        ),
+    }
+    wandb.log(log_payload)
 
     out_path = Path(args.output_dir)
     out_path.mkdir(parents=True, exist_ok=True)
