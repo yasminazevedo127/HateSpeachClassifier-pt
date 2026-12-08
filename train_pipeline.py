@@ -40,23 +40,57 @@ def parse_args():
     parser.add_argument("--hidden_dim", type=int, default=256, help="Dimensão da camada oculta (0 para linear direta)")
     parser.add_argument("--dropout", type=float, default=0.3, help="Taxa de dropout da cabeça")
     parser.add_argument("--num_dropout_samples", type=int, default=4, help="Número de amostras de multi-sample dropout")
+    parser.add_argument("--unfreeze_layers", type=int, default=0, help="Número de últimas camadas do BerTimbau a descongelar (0 = congelado)")
+    parser.add_argument("--backbone_lr", type=float, default=2e-5, help="Taxa de aprendizado para camadas descongeladas do BerTimbau")
     parser.add_argument("--output_dir", type=str, default="final_model", help="Diretório para salvar o modelo")
     parser.add_argument("--thresholds_from", type=str, default=None, help="Caminho para config.json (ex.: validation_model/config.json) com limiares calibrados")
     parser.add_argument("--seed", type=int, default=42, help="Seed global")
     return parser.parse_args()
 
 def _add_accuracy_metrics(metrics, y_true, probs, thr):
-    pred = (probs >= thr).astype(int)
+    y_true = np.asarray(y_true)
+    pred = (np.asarray(probs) >= thr).astype(int)
+    active = y_true.sum(axis=0) > 0
+    y_eval = y_true[:, active] if active.any() else y_true
+    pred_eval = pred[:, active] if active.any() else pred
     metrics["hamming_accuracy"] = float(1.0 - metrics["hamming_loss"])
-    metrics["subset_accuracy"] = float((pred == y_true).all(axis=1).mean())
+    metrics["subset_accuracy"] = float((pred_eval == y_eval).all(axis=1).mean())
     return metrics
 
 class WeightedBCETrainer(Trainer):
-    def __init__(self, *args, pos_weight=None, **kwargs):
+    def __init__(self, *args, pos_weight=None, backbone_lr=2e-5, **kwargs):
         super().__init__(*args, **kwargs)
         self.pos_weight = pos_weight
+        self.backbone_lr = backbone_lr
         self._train_probs = []
         self._train_labels = []
+
+    def create_optimizer(self):
+        if self.optimizer is not None:
+            return self.optimizer
+        no_decay = ("bias", "LayerNorm.weight", "LayerNorm.bias", "norm.weight", "norm.bias")
+        bert_decay, bert_no_decay, head_decay, head_no_decay = [], [], [], []
+        for n, p in self.model.named_parameters():
+            if not p.requires_grad:
+                continue
+            is_no_decay = any(nd in n for nd in no_decay)
+            if n.startswith("bert."):
+                (bert_no_decay if is_no_decay else bert_decay).append(p)
+            else:
+                (head_no_decay if is_no_decay else head_decay).append(p)
+
+        param_groups = []
+        if bert_decay:
+            param_groups.append({"params": bert_decay, "lr": self.backbone_lr, "weight_decay": self.args.weight_decay})
+        if bert_no_decay:
+            param_groups.append({"params": bert_no_decay, "lr": self.backbone_lr, "weight_decay": 0.0})
+        if head_decay:
+            param_groups.append({"params": head_decay, "lr": self.args.learning_rate, "weight_decay": self.args.weight_decay})
+        if head_no_decay:
+            param_groups.append({"params": head_no_decay, "lr": self.args.learning_rate, "weight_decay": 0.0})
+
+        self.optimizer = torch.optim.AdamW(param_groups, lr=self.args.learning_rate)
+        return self.optimizer
 
     def compute_loss(self, model, inputs, return_outputs=False, **kwargs):
         labels = inputs["labels"].float()
@@ -125,6 +159,7 @@ def main():
         "hidden_dim": args.hidden_dim,
         "dropout": args.dropout,
         "num_dropout_samples": args.num_dropout_samples,
+        "unfreeze_layers": args.unfreeze_layers,
     }
     model = BerTimbauTransferLearning(**model_kwargs)
     pos_weight = compute_pos_weight(df[LABEL_COLS].values, max_weight=args.max_pos_weight)
@@ -135,6 +170,7 @@ def main():
         per_device_train_batch_size=args.batch_size,
         learning_rate=args.lr,
         weight_decay=args.weight_decay,
+        warmup_ratio=0.1,
         save_strategy="no",
         logging_strategy="epoch",
         remove_unused_columns=False,
@@ -148,7 +184,8 @@ def main():
         args=training_args,
         train_dataset=tokenized_ds,
         data_collator=collator,
-        pos_weight=pos_weight
+        pos_weight=pos_weight,
+        backbone_lr=args.backbone_lr
     )
 
     print("Iniciando treinamento...")

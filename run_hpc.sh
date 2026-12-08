@@ -47,6 +47,8 @@ POOLING="${POOLING:-mean_max}"
 HIDDEN_DIM="${HIDDEN_DIM:-256}"
 DROPOUT="${DROPOUT:-0.3}"
 NUM_DROPOUT_SAMPLES="${NUM_DROPOUT_SAMPLES:-4}"
+UNFREEZE_LAYERS="${UNFREEZE_LAYERS:-0}"
+BACKBONE_LR="${BACKBONE_LR:-2e-5}"
 SEED="${SEED:-42}"
 VAL_OUTPUT_DIR="${VAL_OUTPUT_DIR:-validation_model}"
 FINAL_OUTPUT_DIR="${FINAL_OUTPUT_DIR:-final_model}"
@@ -118,6 +120,8 @@ run_validate() {
         --hidden_dim "$HIDDEN_DIM" \
         --dropout "$DROPOUT" \
         --num_dropout_samples "$NUM_DROPOUT_SAMPLES" \
+        --unfreeze_layers "$UNFREEZE_LAYERS" \
+        --backbone_lr "$BACKBONE_LR" \
         --output_dir "$VAL_OUTPUT_DIR" \
         --seed "$SEED"
 }
@@ -145,6 +149,8 @@ run_train() {
         --hidden_dim "$HIDDEN_DIM" \
         --dropout "$DROPOUT" \
         --num_dropout_samples "$NUM_DROPOUT_SAMPLES" \
+        --unfreeze_layers "$UNFREEZE_LAYERS" \
+        --backbone_lr "$BACKBONE_LR" \
         --output_dir "$FINAL_OUTPUT_DIR" \
         --seed "$SEED" \
         ${extra_args[@]+"${extra_args[@]}"}

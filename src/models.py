@@ -12,7 +12,8 @@ class BerTimbauTransferLearning(nn.Module):
         pooling="mean_max", 
         hidden_dim=256, 
         dropout=0.3,
-        num_dropout_samples=4
+        num_dropout_samples=4,
+        unfreeze_layers=0
     ):
         super().__init__()
         assert pooling in {"mean", "mean_max"}
@@ -20,6 +21,15 @@ class BerTimbauTransferLearning(nn.Module):
         for p in self.bert.parameters():
             p.requires_grad = False
         self.bert.eval()
+
+        self.unfreeze_layers = int(unfreeze_layers)
+        self._unfrozen_count = 0
+        if self.unfreeze_layers > 0:
+            encoder_layers = self.bert.encoder.layer
+            self._unfrozen_count = min(self.unfreeze_layers, len(encoder_layers))
+            for layer in encoder_layers[-self._unfrozen_count:]:
+                for p in layer.parameters():
+                    p.requires_grad = True
 
         hidden_size = self.bert.config.hidden_size
         self.num_last_layers = num_last_layers
@@ -41,6 +51,9 @@ class BerTimbauTransferLearning(nn.Module):
     def train(self, mode=True):
         super().train(mode)
         self.bert.eval()
+        if self._unfrozen_count > 0 and mode:
+            for layer in self.bert.encoder.layer[-self._unfrozen_count:]:
+                layer.train(True)
         return self
 
     def _pool(self, x, attention_mask):
@@ -58,13 +71,21 @@ class BerTimbauTransferLearning(nn.Module):
         return self.out(h)
 
     def forward(self, input_ids, attention_mask, token_type_ids=None):
-        with torch.no_grad():
+        if self._unfrozen_count > 0:
             outputs = self.bert(
                 input_ids=input_ids,
                 attention_mask=attention_mask,
                 token_type_ids=token_type_ids,
             )
             hidden = torch.stack(outputs.hidden_states[-self.num_last_layers:])
+        else:
+            with torch.no_grad():
+                outputs = self.bert(
+                    input_ids=input_ids,
+                    attention_mask=attention_mask,
+                    token_type_ids=token_type_ids,
+                )
+                hidden = torch.stack(outputs.hidden_states[-self.num_last_layers:])
 
         w = torch.softmax(self.layer_logits, dim=0).view(-1, 1, 1, 1)
         x = (w * hidden).sum(dim=0)

@@ -29,9 +29,13 @@ def parse_args():
     return parser.parse_args()
 
 def _add_accuracy_metrics(metrics, y_true, probs, thr):
-    pred = (probs >= thr).astype(int)
+    y_true = np.asarray(y_true)
+    pred = (np.asarray(probs) >= thr).astype(int)
+    active = y_true.sum(axis=0) > 0
+    y_eval = y_true[:, active] if active.any() else y_true
+    pred_eval = pred[:, active] if active.any() else pred
     metrics["hamming_accuracy"] = float(1.0 - metrics["hamming_loss"])
-    metrics["subset_accuracy"] = float((pred == y_true).all(axis=1).mean())
+    metrics["subset_accuracy"] = float((pred_eval == y_eval).all(axis=1).mean())
     return metrics
 
 def preprocess_data(df):

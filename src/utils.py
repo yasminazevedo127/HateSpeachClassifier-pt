@@ -40,14 +40,19 @@ def safe_macro(fn, y, p):
     return float(np.mean(vals)) if vals else float("nan")
 
 def multilabel_metrics(y, probs, thr):
+    y = np.asarray(y)
+    probs = np.asarray(probs)
     pred = (probs >= thr).astype(int)
+    active = y.sum(axis=0) > 0
+    y_eval = y[:, active] if active.any() else y
+    pred_eval = pred[:, active] if active.any() else pred
     return {
-        "f1_macro": f1_score(y, pred, average="macro", zero_division=0),
-        "f1_micro": f1_score(y, pred, average="micro", zero_division=0),
-        "f1_weighted": f1_score(y, pred, average="weighted", zero_division=0),
-        "precision_macro": precision_score(y, pred, average="macro", zero_division=0),
-        "recall_macro": recall_score(y, pred, average="macro", zero_division=0),
-        "hamming_loss": hamming_loss(y, pred),
+        "f1_macro": f1_score(y_eval, pred_eval, average="macro", zero_division=0),
+        "f1_micro": f1_score(y_eval, pred_eval, average="micro", zero_division=0),
+        "f1_weighted": f1_score(y_eval, pred_eval, average="weighted", zero_division=0),
+        "precision_macro": precision_score(y_eval, pred_eval, average="macro", zero_division=0),
+        "recall_macro": recall_score(y_eval, pred_eval, average="macro", zero_division=0),
+        "hamming_loss": hamming_loss(y_eval, pred_eval),
         "ap_macro": safe_macro(average_precision_score, y, probs),
         "roc_auc_macro": safe_macro(roc_auc_score, y, probs),
     }
