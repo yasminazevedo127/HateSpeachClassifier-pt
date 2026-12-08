@@ -64,43 +64,19 @@ Todos os experimentos são monitorados de forma integrada no **W&B**. Certifique
 
 ---
 
-## Execução em Container (Docker / Supercomputador HPC)
+## Execução em Supercomputador (HPC / Slurm)
 
-O projeto inclui `Dockerfile`, `.dockerignore` e o script `run_hpc.sh` com suporte automático a **Apptainer / Singularity** (padrão em supercomputadores) e **Docker**, além de cabeçalhos `#SBATCH` para **Slurm**.
+Os scripts `run_hpc.sh` e `run_sweep_hpc.sh` já possuem cabeçalhos `#SBATCH` para **Slurm**, carregam automaticamente o `.env` e configuram caches locais em `.cache/` e `wandb/`.
 
-### 1. Construir a imagem Docker
-Em máquinas `x86_64` (ou diretamente no servidor de build):
-```bash
-docker build -t hatespeech-pt:latest .
-```
-> **Dica para Mac Apple Silicon (ARM64):** se você construir a imagem localmente para rodar em um supercomputador `x86_64`, especifique a plataforma alvo:
-> ```bash
-> docker build --platform linux/amd64 -t hatespeech-pt:latest .
-> ```
-
-### 2. Converter para `.sif` (Apptainer / Singularity no HPC)
-Se o cluster possuir acesso a um registry Docker:
-```bash
-apptainer pull hatespeech-pt.sif docker://<seu-registry>/hatespeech-pt:latest
-```
-Ou, transferindo a imagem via arquivo `.tar` (sem precisar de registry):
-```bash
-# Na máquina local:
-docker save -o hatespeech-pt.tar hatespeech-pt:latest
-
-# No supercomputador:
-apptainer build hatespeech-pt.sif docker-archive://hatespeech-pt.tar
-```
-
-### 3. Executar via Slurm ou Shell (`.sh`)
-Ajuste os parâmetros `#SBATCH` no topo de `run_hpc.sh` (`--partition`, `--account`, `--gres`, etc.) se necessário e execute:
+### 1. Executar pipelines via Slurm ou Shell (`.sh`)
+Ajuste os parâmetros `#SBATCH` no topo de `run_hpc.sh` (`--partition`, `--account`, `--gres`, etc.) e, se precisar ativar um ambiente virtual no job, informe `CONDA_ENV` ou `VENV_PATH`:
 
 ```bash
 # Submeter via Slurm (padrão: executa validate -> train -> evaluate)
 sbatch run_hpc.sh
 
-# Submeter apenas um estágio específico
-PIPELINE=train sbatch run_hpc.sh
+# Submeter apenas um estágio específico ativando um ambiente Conda
+CONDA_ENV=hatespeech-pt PIPELINE=train sbatch run_hpc.sh
 
 # Ou executar diretamente via shell
 ./run_hpc.sh validate
@@ -109,15 +85,15 @@ PIPELINE=train sbatch run_hpc.sh
 ./run_hpc.sh all
 ```
 
-### 4. Nós de computação sem acesso à internet
+### 2. Nós de computação sem acesso à internet
 Em clusters onde os nós de GPU não têm acesso externo, execute `dvc pull` e faça o pré-cache do modelo HuggingFace no nó de login antes de submeter o job, e ative o modo offline do W&B:
 ```bash
 RUN_DVC_PULL=true ./run_hpc.sh dvc-pull
 WANDB_MODE=offline sbatch run_hpc.sh
 ```
 
-### 5. Busca de Hiperparâmetros (W&B Sweep no HPC)
-Se os nós de computação possuírem acesso à internet para se comunicar com o W&B, você pode otimizar `lr`, `batch_size`, `epochs`, `weight_decay`, `num_last_layers`, `pooling`, `hidden_dim`, `dropout`, `num_dropout_samples` e `max_pos_weight` usando `sweep.yaml` e `run_sweep_hpc.sh`:
+### 3. Busca de Hiperparâmetros (W&B Sweep no HPC)
+Se os nós de computação possuírem acesso à internet para se comunicar com o W&B, você pode otimizar `lr`, `batch_size`, `epochs`, `max_pos_weight`, `num_last_layers`, `pooling`, `hidden_dim` e `dropout` usando `sweep.yaml` e `run_sweep_hpc.sh`:
 
 ```bash
 # 1. Criar o Sweep uma única vez (no nó de login) e copiar o SWEEP_ID gerado:

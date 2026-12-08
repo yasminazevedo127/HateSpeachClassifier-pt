@@ -17,6 +17,7 @@
 set -euo pipefail
 
 PROJECT_DIR="${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
+cd "$PROJECT_DIR"
 
 if [[ -f "$PROJECT_DIR/.env" ]]; then
     set -a
@@ -26,35 +27,13 @@ if [[ -f "$PROJECT_DIR/.env" ]]; then
 fi
 
 ARG="${1:-}"
-CONTAINER_RUNTIME="${CONTAINER_RUNTIME:-auto}"
-SIF_IMAGE="${SIF_IMAGE:-$PROJECT_DIR/hatespeech-pt.sif}"
-DOCKER_IMAGE="${DOCKER_IMAGE:-hatespeech-pt:latest}"
-USE_GPU="${USE_GPU:-true}"
+CONDA_ENV="${CONDA_ENV:-}"
+VENV_PATH="${VENV_PATH:-}"
 RUN_DVC_PULL="${RUN_DVC_PULL:-false}"
 SWEEP_CONFIG="${SWEEP_CONFIG:-sweep.yaml}"
 SWEEP_COUNT="${SWEEP_COUNT:-20}"
 WANDB_PROJECT="${WANDB_PROJECT:-HateSpeachClassifier-pt}"
 SWEEP_ID="${SWEEP_ID:-}"
-
-mkdir -p \
-    "$PROJECT_DIR/.cache/huggingface" \
-    "$PROJECT_DIR/.cache/torch" \
-    "$PROJECT_DIR/.cache/matplotlib" \
-    "$PROJECT_DIR/.cache/wandb" \
-    "$PROJECT_DIR/wandb"
-
-if [[ "$CONTAINER_RUNTIME" == "auto" ]]; then
-    if command -v apptainer >/dev/null 2>&1; then
-        CONTAINER_RUNTIME="apptainer"
-    elif command -v singularity >/dev/null 2>&1; then
-        CONTAINER_RUNTIME="singularity"
-    elif command -v docker >/dev/null 2>&1; then
-        CONTAINER_RUNTIME="docker"
-    else
-        echo "Erro: nenhum runtime de container encontrado (apptainer, singularity ou docker)." >&2
-        exit 1
-    fi
-fi
 
 usage() {
     cat <<EOF
@@ -71,90 +50,10 @@ Variáveis de ambiente opcionais:
   SWEEP_COUNT        Número de runs por agente (padrão: 20; 0 = ilimitado)
   SWEEP_CONFIG       Arquivo YAML do Sweep (padrão: sweep.yaml)
   WANDB_PROJECT      Projeto no W&B (padrão: HateSpeachClassifier-pt)
-  CONTAINER_RUNTIME  auto | apptainer | singularity | docker (padrão: auto)
-  SIF_IMAGE          Caminho da imagem .sif (padrão: \$PROJECT_DIR/hatespeech-pt.sif)
-  DOCKER_IMAGE       Nome/tag da imagem Docker (padrão: hatespeech-pt:latest)
-  USE_GPU            true | false (padrão: true)
+  CONDA_ENV          Nome do ambiente Conda a ativar (opcional)
+  VENV_PATH          Caminho do virtualenv a ativar (opcional)
   RUN_DVC_PULL       true | false (padrão: false)
 EOF
-}
-
-run_in_container() {
-    case "$CONTAINER_RUNTIME" in
-        apptainer|singularity)
-            if [[ ! -f "$SIF_IMAGE" ]]; then
-                echo "Erro: imagem SIF não encontrada em '$SIF_IMAGE'." >&2
-                exit 1
-            fi
-
-            export APPTAINERENV_HF_HOME="/app/.cache/huggingface"
-            export APPTAINERENV_TORCH_HOME="/app/.cache/torch"
-            export APPTAINERENV_MPLCONFIGDIR="/app/.cache/matplotlib"
-            export APPTAINERENV_WANDB_DIR="/app/wandb"
-            export APPTAINERENV_WANDB_CACHE_DIR="/app/.cache/wandb"
-            export APPTAINERENV_WANDB_CONFIG_DIR="/app/.cache/wandb"
-
-            export SINGULARITYENV_HF_HOME="/app/.cache/huggingface"
-            export SINGULARITYENV_TORCH_HOME="/app/.cache/torch"
-            export SINGULARITYENV_MPLCONFIGDIR="/app/.cache/matplotlib"
-            export SINGULARITYENV_WANDB_DIR="/app/wandb"
-            export SINGULARITYENV_WANDB_CACHE_DIR="/app/.cache/wandb"
-            export SINGULARITYENV_WANDB_CONFIG_DIR="/app/.cache/wandb"
-
-            local gpu_args=()
-            if [[ "$USE_GPU" == "true" ]]; then
-                gpu_args+=(--nv)
-            fi
-
-            "$CONTAINER_RUNTIME" exec \
-                "${gpu_args[@]}" \
-                --bind "$PROJECT_DIR:/app" \
-                --pwd /app \
-                "$SIF_IMAGE" \
-                "$@"
-            ;;
-        docker)
-            local docker_args=(
-                --rm
-                --ipc=host
-                --user "$(id -u):$(id -g)"
-                -v "$PROJECT_DIR:/app"
-                -w /app
-                -e "HF_HOME=/app/.cache/huggingface"
-                -e "TORCH_HOME=/app/.cache/torch"
-                -e "MPLCONFIGDIR=/app/.cache/matplotlib"
-                -e "WANDB_DIR=/app/wandb"
-                -e "WANDB_CACHE_DIR=/app/.cache/wandb"
-                -e "WANDB_CONFIG_DIR=/app/.cache/wandb"
-            )
-
-            if [[ "$USE_GPU" == "true" ]]; then
-                docker_args+=(--gpus all)
-            fi
-
-            if [[ -f "$PROJECT_DIR/.env" ]]; then
-                docker_args+=(--env-file "$PROJECT_DIR/.env")
-            fi
-
-            if [[ -n "${WANDB_API_KEY:-}" ]]; then
-                docker_args+=(-e "WANDB_API_KEY=$WANDB_API_KEY")
-            fi
-
-            if [[ -n "${HF_TOKEN:-}" ]]; then
-                docker_args+=(-e "HF_TOKEN=$HF_TOKEN")
-            fi
-
-            if [[ -n "${WANDB_MODE:-}" ]]; then
-                docker_args+=(-e "WANDB_MODE=$WANDB_MODE")
-            fi
-
-            docker run "${docker_args[@]}" "$DOCKER_IMAGE" "$@"
-            ;;
-        *)
-            echo "Erro: CONTAINER_RUNTIME inválido '$CONTAINER_RUNTIME' (use auto, apptainer, singularity ou docker)." >&2
-            exit 1
-            ;;
-    esac
 }
 
 case "$ARG" in
@@ -162,19 +61,43 @@ case "$ARG" in
         usage
         exit 0
         ;;
-    init)
-        if [[ "${WANDB_MODE:-}" == "offline" ]]; then
-            echo "Erro: W&B Sweep requer conexão online (WANDB_MODE=offline não é compatível)." >&2
-            exit 1
-        fi
-        if [[ "$RUN_DVC_PULL" == "true" ]]; then
-            run_in_container dvc pull
-        fi
-        echo ">>> Criando W&B Sweep a partir de '$SWEEP_CONFIG'..."
-        run_in_container wandb sweep --project "$WANDB_PROJECT" "$SWEEP_CONFIG"
-        exit 0
-        ;;
 esac
+
+mkdir -p \
+    "$PROJECT_DIR/.cache/huggingface" \
+    "$PROJECT_DIR/.cache/torch" \
+    "$PROJECT_DIR/.cache/matplotlib" \
+    "$PROJECT_DIR/.cache/wandb" \
+    "$PROJECT_DIR/wandb"
+
+export HF_HOME="$PROJECT_DIR/.cache/huggingface"
+export TORCH_HOME="$PROJECT_DIR/.cache/torch"
+export MPLCONFIGDIR="$PROJECT_DIR/.cache/matplotlib"
+export WANDB_DIR="$PROJECT_DIR/wandb"
+export WANDB_CACHE_DIR="$PROJECT_DIR/.cache/wandb"
+export WANDB_CONFIG_DIR="$PROJECT_DIR/.cache/wandb"
+export TOKENIZERS_PARALLELISM="false"
+
+if [[ -n "$CONDA_ENV" ]]; then
+    eval "$(conda shell.bash hook)"
+    conda activate "$CONDA_ENV"
+elif [[ -n "$VENV_PATH" ]]; then
+    # shellcheck disable=SC1091
+    source "$VENV_PATH/bin/activate"
+fi
+
+if [[ "$ARG" == "init" ]]; then
+    if [[ "${WANDB_MODE:-}" == "offline" ]]; then
+        echo "Erro: W&B Sweep requer conexão online (WANDB_MODE=offline não é compatível)." >&2
+        exit 1
+    fi
+    if [[ "$RUN_DVC_PULL" == "true" ]]; then
+        dvc pull
+    fi
+    echo ">>> Criando W&B Sweep a partir de '$SWEEP_CONFIG'..."
+    wandb sweep --project "$WANDB_PROJECT" "$SWEEP_CONFIG"
+    exit 0
+fi
 
 TARGET_SWEEP_ID="${ARG:-$SWEEP_ID}"
 if [[ -z "$TARGET_SWEEP_ID" ]]; then
@@ -188,15 +111,15 @@ if [[ "${WANDB_MODE:-}" == "offline" ]]; then
     exit 1
 fi
 
-echo "=== HateSpeachClassifier-pt W&B Sweep | Runtime: $CONTAINER_RUNTIME | Sweep: $TARGET_SWEEP_ID | Count: $SWEEP_COUNT ==="
+echo "=== HateSpeachClassifier-pt W&B Sweep | Sweep: $TARGET_SWEEP_ID | Count: $SWEEP_COUNT ==="
 
 if [[ "$RUN_DVC_PULL" == "true" ]]; then
     echo ">>> Sincronizando dados com DVC..."
-    run_in_container dvc pull
+    dvc pull
 fi
 
 if [[ "$SWEEP_COUNT" -gt 0 ]]; then
-    run_in_container wandb agent --count "$SWEEP_COUNT" "$TARGET_SWEEP_ID"
+    wandb agent --count "$SWEEP_COUNT" "$TARGET_SWEEP_ID"
 else
-    run_in_container wandb agent "$TARGET_SWEEP_ID"
+    wandb agent "$TARGET_SWEEP_ID"
 fi

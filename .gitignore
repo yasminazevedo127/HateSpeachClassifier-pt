@@ -7,7 +7,6 @@ models/
 __pycache__/
 .ipynb_checkpoints/
 .env
-*.sif
 .cache/
 tmp_checkpoints/
 tmp_validation_checkpoints/
