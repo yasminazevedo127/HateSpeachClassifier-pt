@@ -18,7 +18,9 @@ parameters:
   batch_size:
     values: [32, 64]
   epochs:
-    values: [6, 10]
+    value: 20
+  early_stopping_patience:
+    value: 3
   max_pos_weight:
     values: [3.0, 5.0, 10.0, 20.0]
   hidden_dim:

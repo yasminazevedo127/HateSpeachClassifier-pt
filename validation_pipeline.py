@@ -1,6 +1,7 @@
 import os
 import argparse
 import json
+import shutil
 import numpy as np
 import pandas as pd
 import torch
@@ -8,7 +9,7 @@ import torch.nn as nn
 import wandb
 from pathlib import Path
 from sklearn.metrics import f1_score, precision_score, recall_score, average_precision_score, roc_auc_score
-from transformers import AutoTokenizer, DataCollatorWithPadding, Trainer, TrainingArguments, set_seed
+from transformers import AutoTokenizer, DataCollatorWithPadding, EarlyStoppingCallback, Trainer, TrainingArguments, set_seed
 from datasets import Dataset
 
 from src.models import BerTimbauTransferLearning
@@ -29,7 +30,8 @@ def parse_args():
     parser.add_argument("--model_name", type=str, default="neuralmind/bert-base-portuguese-cased", help="Modelo base")
     parser.add_argument("--train_path", type=str, default="data/train.csv", help="Caminho dos dados de treino")
     parser.add_argument("--val_size", type=float, default=0.20, help="Proporção de validação")
-    parser.add_argument("--epochs", type=int, default=10, help="Número máximo de épocas")
+    parser.add_argument("--epochs", type=int, default=20, help="Número máximo de épocas")
+    parser.add_argument("--early_stopping_patience", type=int, default=3, help="Paciência do early stopping em épocas (0 desativa)")
     parser.add_argument("--batch_size", type=int, default=32, help="Tamanho do batch")
     parser.add_argument("--lr", type=float, default=2e-5, help="Taxa de aprendizado")
     parser.add_argument("--weight_decay", type=float, default=0.01, help="Weight decay do otimizador")
@@ -178,8 +180,11 @@ def main():
     model = BerTimbauTransferLearning(**model_kwargs)
     pos_weight = compute_pos_weight(train_df[LABEL_COLS].values, max_weight=args.max_pos_weight)
 
+    tmp_dir = Path("./tmp_validation_checkpoints") / run_id
+    use_early_stopping = args.early_stopping_patience > 0
+
     training_args = TrainingArguments(
-        output_dir=str(Path("./tmp_validation_checkpoints") / run_id),
+        output_dir=str(tmp_dir),
         num_train_epochs=args.epochs,
         per_device_train_batch_size=args.batch_size,
         per_device_eval_batch_size=64,
@@ -187,13 +192,24 @@ def main():
         weight_decay=args.weight_decay,
         warmup_ratio=0.1,
         eval_strategy="epoch",
-        save_strategy="no",
+        save_strategy="epoch" if use_early_stopping else "no",
+        save_total_limit=1 if use_early_stopping else None,
+        load_best_model_at_end=use_early_stopping,
+        metric_for_best_model="eval_f1_macro" if use_early_stopping else None,
+        greater_is_better=True if use_early_stopping else None,
+        save_safetensors=False,
         logging_strategy="epoch",
         remove_unused_columns=False,
         label_names=["labels"],
         fp16=torch.cuda.is_available(),
         report_to="wandb",
         seed=args.seed
+    )
+
+    callbacks = (
+        [EarlyStoppingCallback(early_stopping_patience=args.early_stopping_patience)]
+        if use_early_stopping
+        else None
     )
 
     trainer = WeightedBCETrainer(
@@ -203,12 +219,25 @@ def main():
         eval_dataset=val_ds,
         data_collator=collator,
         compute_metrics=compute_metrics,
+        callbacks=callbacks,
         pos_weight=pos_weight,
         backbone_lr=args.backbone_lr
     )
 
     print("Treinando...")
-    trainer.train()
+    try:
+        trainer.train()
+    finally:
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+
+    eval_logs = [entry for entry in trainer.state.log_history if "eval_f1_macro" in entry]
+    if eval_logs:
+        best_entry = max(eval_logs, key=lambda e: e["eval_f1_macro"])
+        best_epoch = int(round(best_entry.get("epoch", args.epochs)))
+    else:
+        best_epoch = args.epochs
+    stopped_epoch = int(round(trainer.state.epoch)) if trainer.state.epoch is not None else args.epochs
+    print(f"Melhor época (eval_f1_macro): {best_epoch} | Parou na época: {stopped_epoch}")
 
     print("Ajustando limiares...")
     model.eval()
@@ -269,6 +298,8 @@ def main():
     log_payload = {
         **{f"val_tuned/{k}": float(v) for k, v in metrics_tuned.items()},
         **{f"val_default/{k}": float(v) for k, v in metrics_default.items()},
+        "val/best_epoch": best_epoch,
+        "val/stopped_epoch": stopped_epoch,
         "val/per_class_metrics": full_table,
         "val/f1_per_class_chart": wandb.plot.bar(
             active_table, "label", "f1_tuned", title="F1-Score por Classe (Limiares Calibrados)"
@@ -288,6 +319,7 @@ def main():
         meta = {
             "model_kwargs": model_kwargs,
             "max_length": args.max_length,
+            "best_epoch": best_epoch,
             "labels": LABEL_COLS,
             "thresholds": [float(t) for t in tuned_thrs]
         }

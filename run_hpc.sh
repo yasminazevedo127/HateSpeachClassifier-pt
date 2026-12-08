@@ -36,7 +36,9 @@ MODEL_NAME="${MODEL_NAME:-neuralmind/bert-base-portuguese-cased}"
 TRAIN_PATH="${TRAIN_PATH:-data/train.csv}"
 TEST_PATH="${TEST_PATH:-data/test.csv}"
 VAL_SIZE="${VAL_SIZE:-0.20}"
-EPOCHS="${EPOCHS:-10}"
+EPOCHS="${EPOCHS:-}"
+VAL_EPOCHS="${VAL_EPOCHS:-${EPOCHS:-20}}"
+EARLY_STOPPING_PATIENCE="${EARLY_STOPPING_PATIENCE:-3}"
 BATCH_SIZE="${BATCH_SIZE:-32}"
 LR="${LR:-2e-5}"
 WEIGHT_DECAY="${WEIGHT_DECAY:-0.01}"
@@ -104,12 +106,13 @@ elif [[ -n "$VENV_PATH" ]]; then
 fi
 
 run_validate() {
-    echo ">>> Executando pipeline de validação..."
+    echo ">>> Executando pipeline de validação (max_epochs=$VAL_EPOCHS, patience=$EARLY_STOPPING_PATIENCE)..."
     "$PYTHON_BIN" validation_pipeline.py \
         --model_name "$MODEL_NAME" \
         --train_path "$TRAIN_PATH" \
         --val_size "$VAL_SIZE" \
-        --epochs "$EPOCHS" \
+        --epochs "$VAL_EPOCHS" \
+        --early_stopping_patience "$EARLY_STOPPING_PATIENCE" \
         --batch_size "$BATCH_SIZE" \
         --lr "$LR" \
         --weight_decay "$WEIGHT_DECAY" \
@@ -127,7 +130,12 @@ run_validate() {
 }
 
 run_train() {
-    echo ">>> Executando pipeline de treinamento..."
+    local train_epochs="${EPOCHS:-}"
+    if [[ -z "$train_epochs" && -f "$PROJECT_DIR/$VAL_OUTPUT_DIR/config.json" ]]; then
+        train_epochs=$("$PYTHON_BIN" -c "import json, sys; d = json.load(open(sys.argv[1])); print(d.get('best_epoch', ''))" "$PROJECT_DIR/$VAL_OUTPUT_DIR/config.json" 2>/dev/null || true)
+    fi
+    train_epochs="${train_epochs:-10}"
+    echo ">>> Executando pipeline de treinamento (epochs=$train_epochs)..."
     local extra_args=()
     if [[ -n "$THRESHOLDS_FROM" && "$THRESHOLDS_FROM" != "none" ]]; then
         extra_args+=(--thresholds_from "$THRESHOLDS_FROM")
@@ -138,7 +146,7 @@ run_train() {
     "$PYTHON_BIN" train_pipeline.py \
         --model_name "$MODEL_NAME" \
         --train_path "$TRAIN_PATH" \
-        --epochs "$EPOCHS" \
+        --epochs "$train_epochs" \
         --batch_size "$BATCH_SIZE" \
         --lr "$LR" \
         --weight_decay "$WEIGHT_DECAY" \
