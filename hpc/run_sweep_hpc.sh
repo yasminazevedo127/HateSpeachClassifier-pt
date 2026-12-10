@@ -16,7 +16,8 @@
 
 set -euo pipefail
 
-PROJECT_DIR="${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
+# Sempre execute sbatch hpc/run_sweep_hpc.sh a partir da raiz do projeto
+PROJECT_DIR="${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 cd "$PROJECT_DIR"
 
 if [[ -f "$PROJECT_DIR/.env" ]]; then
@@ -30,25 +31,25 @@ ARG="${1:-}"
 CONDA_ENV="${CONDA_ENV:-}"
 VENV_PATH="${VENV_PATH:-}"
 RUN_DVC_PULL="${RUN_DVC_PULL:-false}"
-SWEEP_CONFIG="${SWEEP_CONFIG:-sweep.yaml}"
+SWEEP_CONFIG="${SWEEP_CONFIG:-hpc/sweep.yaml}"
 SWEEP_COUNT="${SWEEP_COUNT:-20}"
 WANDB_PROJECT="${WANDB_PROJECT:-HateSpeachClassifier-pt}"
 SWEEP_ID="${SWEEP_ID:-}"
 
 usage() {
     cat <<EOF
-Uso:
+Uso (execute sempre a partir da raiz do projeto):
   1) Criar o Sweep uma única vez:
-     $0 init
+     hpc/run_sweep_hpc.sh init
 
   2) Executar agente(s) de Sweep via Slurm ou shell:
-     SWEEP_ID=entidade/HateSpeachClassifier-pt/xxxxxxxx sbatch $0
-     $0 entidade/HateSpeachClassifier-pt/xxxxxxxx
+     SWEEP_ID=entidade/HateSpeachClassifier-pt/xxxxxxxx sbatch hpc/run_sweep_hpc.sh
+     hpc/run_sweep_hpc.sh entidade/HateSpeachClassifier-pt/xxxxxxxx
 
 Variáveis de ambiente opcionais:
   SWEEP_ID           ID completo do Sweep (entidade/projeto/id)
   SWEEP_COUNT        Número de runs por agente (padrão: 20; 0 = ilimitado)
-  SWEEP_CONFIG       Arquivo YAML do Sweep (padrão: sweep.yaml)
+  SWEEP_CONFIG       Arquivo YAML do Sweep (padrão: hpc/sweep.yaml)
   WANDB_PROJECT      Projeto no W&B (padrão: HateSpeachClassifier-pt)
   CONDA_ENV          Nome do ambiente Conda a ativar (opcional)
   VENV_PATH          Caminho do virtualenv a ativar (opcional)

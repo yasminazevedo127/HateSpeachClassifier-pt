@@ -25,7 +25,7 @@
 
 ## 1. Visão Geral
 - **Projeto:** Classificador multirrótulo de discurso de ódio em português com modelo final baseado em **Twitter-XLM-RoBERTa** (`cardiffnlp/twitter-xlm-roberta-base`) e baseline comparativo em **BerTimbau** (`neuralmind/bert-base-portuguese-cased`), usando PyTorch, HuggingFace `transformers`, DVC (Azure Blob Storage) e Weights & Biases (`HateSpeachClassifier-pt`).
-- **Branch ativa de desenvolvimento:** `exp/xlm-roberta-multilabel` (preparação para `main`; `exp/bertimbau-multilabel` preserva o histórico inicial do BerTimbau).
+- **Branch principal:** `main` (`exp/bertimbau-multilabel` preserva o histórico inicial do BerTimbau).
 
 ---
 
@@ -33,11 +33,12 @@
 - `src/models.py`: arquitetura PyTorch `TransformerTransferLearning` (com alias `BerTimbauTransferLearning` para retrocompatibilidade; soma ponderada das últimas `num_last_layers` camadas, pooling `mean` ou `mean_max`, cabeça `LayerNorm -> Dropout -> [Linear+GELU] -> Linear`, multi-sample dropout e suporte a fine-tuning parcial via `unfreeze_layers`).
 - `src/utils.py`: `load_table`, `multilabel_split` (estratificado via `iterative-stratification`), `compute_pos_weight`, `tune_thresholds` e `multilabel_metrics`.
 - `src/data_preprocessor.py`: utilitários de limpeza de texto (`HateSpeechPreprocessor`) e ingestão legada (`DatasetHateSpeechPT`).
-- `validation_pipeline.py`: validação estratificada, Early Stopping (`patience=3`, teto padrão `20` épocas), calibração de limiares por classe, métricas por época e tabela/gráficos nativos no W&B.
-- `train_pipeline.py`: treinamento final em 100% de `data/train.csv`, suportando `--thresholds_from` para importar os limiares calibrados da validação.
-- `evaluate_pipeline.py`: avaliação exclusiva no conjunto de teste (`data/test.csv`), com envio de métricas, tabela por classe e gráficos ao W&B.
-- `sweep.yaml`: configuração de busca Bayesiana no W&B Sweep maximizando `val_tuned/f1_macro`.
-- `run_hpc.sh` / `run_sweep_hpc.sh`: scripts Slurm (`#SBATCH`) e shell para execução no supercomputador **sem Docker/containers** (rodando direto no `venv` ou Conda).
+- `src/pipelines/validation_pipeline.py`: validação estratificada, Early Stopping (`patience=3`, teto padrão `20` épocas), calibração de limiares por classe, métricas por época e tabela/gráficos nativos no W&B (executar como módulo: `python -m src.pipelines.validation_pipeline`).
+- `src/pipelines/train_pipeline.py`: treinamento final em 100% de `data/train.csv`, suportando `--thresholds_from` para importar os limiares calibrados da validação (executar como módulo: `python -m src.pipelines.train_pipeline`).
+- `src/pipelines/evaluate_pipeline.py`: avaliação exclusiva no conjunto de teste (`data/test.csv`), com envio de métricas, tabela por classe e gráficos ao W&B (executar como módulo: `python -m src.pipelines.evaluate_pipeline`).
+- `hpc/sweep.yaml`: configuração de busca Bayesiana no W&B Sweep maximizando `val_tuned/f1_macro`.
+- `hpc/run_hpc.sh` / `hpc/run_sweep_hpc.sh`: scripts Slurm (`#SBATCH`) e shell para execução no supercomputador **sem Docker/containers** (rodando direto no `venv` ou Conda a partir da raiz do projeto).
+- `models/*.dvc`: modelos finais versionados via DVC (`models/final_model` e `models/final_xlmr`).
 - `data/*.dvc`: datasets versionados via DVC (`train.csv`, `test.csv`, `train_augmented.csv`, `synthetic_dataset.csv`, `dummy_vote.csv`).
 - `.env.example` / `requirements.txt`: modelo de variáveis de ambiente e dependências Python.
 
@@ -48,48 +49,51 @@
 ### Rótulos e Métricas
 - `LABEL_COLS` possui 13 colunas; as 4 classes raras (`RARE_COLS = ['ageism', 'aporophobia', 'capacitism', 'religious_intolerance']`) são mescladas em `'other'` e zeradas em `preprocess_data()`.
 - **Nunca calcule médias macro sobre as 13 colunas brutas:** as 4 colunas zeradas diluem artificialmente `f1_macro`, `precision_macro` e `recall_macro` em ~31%. `src/utils.py` (`multilabel_metrics`) e `_add_accuracy_metrics` devem sempre filtrar apenas classes ativas (`y.sum(axis=0) > 0`).
-- **Sem vazamento de dados:** `data/test.csv` só pode ser tocado em `evaluate_pipeline.py`. Escolha de hiperparâmetros e calibração de limiares acontecem exclusivamente na validação.
+- **Sem vazamento de dados:** `data/test.csv` só pode ser tocado em `src/pipelines/evaluate_pipeline.py`. Escolha de hiperparâmetros e calibração de limiares acontecem exclusivamente na validação.
 
 ### Arquitetura, Pesos e `config.json`
 - Ao salvar `head.pt`, são gravados apenas parâmetros com `requires_grad=True` (cabeça + camadas descongeladas do BERT quando `unfreeze_layers > 0`).
-- `config.json` deve sempre salvar `model_kwargs` completos (incluindo `num_last_layers`, `pooling`, `hidden_dim`, `dropout`, `num_dropout_samples`, `unfreeze_layers`), `max_length`, `labels`, `thresholds` e, na validação, `best_epoch`. Isso garante reconstrução exata no `evaluate_pipeline.py`.
+- `config.json` deve sempre salvar `model_kwargs` completos (incluindo `num_last_layers`, `pooling`, `hidden_dim`, `dropout`, `num_dropout_samples`, `unfreeze_layers`), `max_length`, `labels`, `thresholds` e, na validação, `best_epoch`. Isso garante reconstrução exata no `src/pipelines/evaluate_pipeline.py`.
 - Quando `unfreeze_layers > 0`, usar **learning rate discriminativa** (`--backbone_lr`, padrão `2e-5`, para `bert.*` e `--lr` para a cabeça) via `WeightedBCETrainer.create_optimizer()`, mantendo `forward()` sem `torch.no_grad()` e apenas as camadas descongeladas em `train(True)`.
 
 ### Armadilhas do HuggingFace `Trainer` + `transformers 5.x`
 - **`transformers 5.x` (`5.27.0`+):** `warmup_ratio` e `save_safetensors` foram removidos de `TrainingArguments`. Sempre manter a detecção dinâmica (`inspect.signature(TrainingArguments.__init__).parameters`) escolhendo `warmup_ratio` (4.x) ou `warmup_steps=0.1` (5.x), e não passar `save_safetensors`.
 - **Logging de métricas de treino por época:** injetar `train_*` sobrescrevendo `WeightedBCETrainer.log()` quando `"loss" in logs`. **Nunca** chamar `trainer.log()` dentro de `TrainerCallback.on_epoch_end`, pois o `DefaultFlowCallback` reseta `control.should_log = False` e suprime `train/loss`.
-- **Limpeza de disco no HPC:** `validation_pipeline.py` isola checkpoints temporários em `tmp_validation_checkpoints/<run_id>` e sempre remove essa pasta no bloco `finally` após `trainer.train()` restaurar o melhor checkpoint.
+- **Limpeza de disco no HPC:** `src/pipelines/validation_pipeline.py` isola checkpoints temporários em `tmp_validation_checkpoints/<run_id>` e sempre remove essa pasta no bloco `finally` após `trainer.train()` restaurar o melhor checkpoint.
 
 ---
 
 ## 4. Ambiente (Local e Supercomputador HPC)
 - **Sem Docker/containers:** o cluster HPC (`service0` / nós `gpunode*` com Slurm) não utiliza Docker/Apptainer/Singularity; os jobs rodam diretamente em `(venv)` (passando `VENV_PATH=$VIRTUAL_ENV`) ou Conda (`CONDA_ENV=...`).
 - **Ambiente local (Mac):** ambiente Conda `hatespeech-pt` (Python 3.11) em `/opt/homebrew/Caskroom/miniconda/base/envs/hatespeech-pt/bin/python`. As configurações locais da IDE (`.vscode/` e `pyrefly.toml`) são ignoradas no `.gitignore` e não devem ser versionadas.
-- **Segredos e artefatos:** nunca commitar `.env`, `*.pt`, `*.bin`, `*.safetensors`, `.cache/`, `wandb/`, `validation_model/`, `final_model/`, `tmp_*` ou logs Slurm (`*.out`, `*.err`).
+- **Segredos e artefatos:** nunca commitar `.env`, `*.pt`, `*.bin`, `*.safetensors`, `.cache/`, `wandb/`, `validation_model/`, `models/final_model/`, `models/final_xlmr/`, `tmp_*` ou logs Slurm (`*.out`, `*.err`).
 
 ---
 
 ## 5. Fluxo Padrão de Execução no HPC
+*(Execute todos os comandos sempre a partir da raiz do repositório.)*
+
 1. **Sincronizar código e dados (no nó de login):**
    ```bash
-   git pull
+   git pull origin main
+   set -a && source .env && set +a
    dvc pull
    ```
 2. **Busca de hiperparâmetros (W&B Sweep com `--skip_save`):**
    ```bash
-   ./run_sweep_hpc.sh init
-   VENV_PATH=$VIRTUAL_ENV SWEEP_ID=<entidade>/HateSpeachClassifier-pt/<id> sbatch run_sweep_hpc.sh
+   hpc/run_sweep_hpc.sh init
+   VENV_PATH=$VIRTUAL_ENV SWEEP_ID=<entidade>/HateSpeachClassifier-pt/<id> sbatch hpc/run_sweep_hpc.sh
    ```
 3. **Validação da configuração vencedora** (salva `validation_model/config.json` com `thresholds` calibrados e `best_epoch`):
    ```bash
-   VENV_PATH=$VIRTUAL_ENV PIPELINE=validate LR=... BACKBONE_LR=... UNFREEZE_LAYERS=... sbatch run_hpc.sh
+   VENV_PATH=$VIRTUAL_ENV PIPELINE=validate LR=... BACKBONE_LR=... UNFREEZE_LAYERS=... sbatch hpc/run_hpc.sh
    ```
 4. **Treino final (100% `train.csv`) e avaliação no teste (`test.csv`):**
    ```bash
-   VENV_PATH=$VIRTUAL_ENV PIPELINE=train LR=... BACKBONE_LR=... UNFREEZE_LAYERS=... sbatch run_hpc.sh
-   VENV_PATH=$VIRTUAL_ENV PIPELINE=evaluate sbatch run_hpc.sh
+   VENV_PATH=$VIRTUAL_ENV PIPELINE=train LR=... BACKBONE_LR=... UNFREEZE_LAYERS=... sbatch hpc/run_hpc.sh
+   VENV_PATH=$VIRTUAL_ENV PIPELINE=evaluate sbatch hpc/run_hpc.sh
    ```
-   *(O `run_hpc.sh` lê automaticamente `best_epoch` e `thresholds` de `validation_model/config.json` quando não sobrescritos.)*
+   *(O `hpc/run_hpc.sh` lê automaticamente `best_epoch` e `thresholds` de `validation_model/config.json` quando não sobrescritos.)*
 
 ---
 

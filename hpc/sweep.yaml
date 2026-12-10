@@ -1,5 +1,5 @@
 project: HateSpeachClassifier-pt
-program: validation_pipeline.py
+program: src/pipelines/validation_pipeline.py
 method: bayes
 metric:
   name: val_tuned/f1_macro
@@ -7,7 +7,8 @@ metric:
 command:
   - ${env}
   - python
-  - ${program}
+  - -m
+  - src.pipelines.validation_pipeline
   - --skip_save
   - ${args}
 parameters:
