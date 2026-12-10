@@ -1,6 +1,5 @@
 wandb/
 checkpoints/
-models/
 *.pt
 *.bin
 *.safetensors
@@ -15,5 +14,3 @@ validation_model/
 *.err
 .vscode/
 pyrefly.toml
-/final_xlmr
-/final_model
