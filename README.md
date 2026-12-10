@@ -10,6 +10,7 @@ O modelo final padrão é baseado no **`cardiffnlp/twitter-xlm-roberta-base`** (
 HateSpeachClassifier-pt/
 ├── data/
 │   ├── dummy_vote.csv.dvc
+│   ├── README.md
 │   ├── synthetic_dataset.csv.dvc
 │   ├── test.csv.dvc
 │   ├── train.csv.dvc
@@ -36,6 +37,7 @@ HateSpeachClassifier-pt/
 │   └── pipelines/
 │       ├── evaluate_pipeline.py
 │       ├── explainability_shap.py
+│       ├── prepare_data_pipeline.py
 │       ├── train_pipeline.py
 │       └── validation_pipeline.py
 ├── .env.example
@@ -48,6 +50,7 @@ HateSpeachClassifier-pt/
 *   `src/models.py`: Definição da arquitetura PyTorch `TransformerTransferLearning` (com alias `BerTimbauTransferLearning` para retrocompatibilidade).
 *   `src/utils.py`: Funções utilitárias (carregamento de dados, divisão estratificada, cálculo de pesos de perda, ajuste de limiares e métricas nas classes ativas).
 *   `src/data_preprocessor.py`: Utilitários de limpeza de texto e ingestão de dados.
+*   `src/pipelines/prepare_data_pipeline.py`: Preparação local dos datasets brutos (higienização de texto, integração de dados sintéticos e agrupamento de classes raras em `other`).
 *   `src/pipelines/validation_pipeline.py`: Validação estratificada com Early Stopping, calibração fina de limiares por classe e envio de métricas/tabelas/gráficos ao W&B.
 *   `src/pipelines/train_pipeline.py`: Treinamento final utilizando 100% da base de treino consolidada e importação dos limiares calibrados (`--thresholds_from`).
 *   `src/pipelines/evaluate_pipeline.py`: Avaliação exclusiva no conjunto de testes inédito (`data/test.csv`) usando os limiares calibrados.
@@ -57,6 +60,7 @@ HateSpeachClassifier-pt/
 *   `hpc/run_hpc.sh`: Script Slurm/Shell para execução completa (`validate`, `train`, `evaluate`, `all`).
 *   `models/*.dvc`: Ponteiros DVC dos modelos finais treinados (`models/final_model` e `models/final_xlmr`).
 *   `data/*.dvc`: Ponteiros DVC dos conjuntos de dados (`train.csv`, `test.csv`, `train_augmented.csv`, `synthetic_dataset.csv`, `dummy_vote.csv`).
+*   `data/README.md`: Documentação do pré-processamento, agrupamento de classes raras e *prompt* do *data augmentation*.
 *   `.env.example`: Modelo das variáveis de ambiente necessárias para o projeto.
 
 ---
@@ -65,7 +69,13 @@ HateSpeachClassifier-pt/
 
 ```mermaid
 flowchart TD
-    DVC[("DVC / Azure Blob<br/>data/train.csv & data/test.csv")] --> SPLIT["Divisão Estratificada (80/20)<br/>src/utils.py"]
+    subgraph Prep["0. Preparação & Versionamento de Dados (prepare_data_pipeline.py)"]
+        GD[("CSVs Locais Brutos<br/>Treino, Teste, Dummy Vote & Sintético")] --> CLEAN["Higienização de Texto (HateSpeechPreprocessor)<br/>Correção de encoding CJK/UTF-8 + remoção de quebras de linha"]
+        CLEAN --> MERGE["Data Augmentation (LLM Sintético)<br/>+ Agrupamento de classes raras (< 100 amostras) em 'other'<br/>(35.141 linhas no treino)"]
+        MERGE --> DVC[("DVC / Azure Blob Storage<br/>data/train.csv & data/test.csv")]
+    end
+
+    DVC --> SPLIT["Divisão Estratificada (80/20)<br/>src/utils.py"]
     
     subgraph Tuning["1. Otimização & Validação"]
         SPLIT --> SWEEP["W&B Sweep (hpc/sweep.yaml)<br/>Busca Bayesiana de Hiperparâmetros"]
@@ -104,6 +114,18 @@ flowchart LR
     MLP --> LOGITS["13 Logits Multirrótulo<br/>(9 classes ativas)"]
 ```
 
+## Preparação de Dados e Data Augmentation
+
+Antes do treinamento, os dados são tratados e versionados via **DVC + Azure Blob Storage** (`src/pipelines/prepare_data_pipeline.py` e `src/data_preprocessor.py`):
+
+1. **Higienização Textual (`HateSpeechPreprocessor`):** correção de falhas de codificação (caracteres CJK/GBK para UTF-8) e normalização de quebras de linha e espaços múltiplos.
+2. **Enriquecimento Sintético (LLM):** geração controlada de exemplos curtos em português coloquial da internet (`source = 'synthetic'`) para reforçar categorias minoritárias (`ageism`, `aporophobia`, `capacitism`, `religious_intolerance`, `body_shame`, `racism`, `xenophobia`), totalizando **35.141 amostras** consolidadas no treino (`data/train.csv` e `data/train_augmented.csv`).
+3. **Agrupamento de Classes Raras (`threshold = 100`):** categorias com menos de 100 ocorrências reais (`ageism`, `aporophobia`, `capacitism` e `religious_intolerance`) são consolidadas na classe `other` para estabilizar a calibração de limiares e a generalização do modelo.
+
+Para detalhes completos sobre os *datasets*, o agrupamento em `other` e o *prompt* utilizado na geração sintética, veja [`data/README.md`](data/README.md).
+
+---
+
 ## Configuração e Instalação
 
 ### 1. Clonar e Instalar as Dependências
@@ -131,6 +153,16 @@ dvc pull
 ## Como Executar os Pipelines (CLI)
 
 Execute sempre a partir da raiz do projeto utilizando `-m` para resolução correta dos pacotes em `src/`:
+
+### 0. Pipeline de Preparação de Dados (Local → DVC)
+Lê os CSVs brutos locais, aplica higienização de texto, integra o dataset sintético e agrupa classes raras (`< 100` amostras) em `other` antes de versionar via DVC:
+```bash
+python -m src.pipelines.prepare_data_pipeline \
+  --raw_train raw_data/train.csv \
+  --raw_test raw_data/test.csv \
+  --synthetic_path raw_data/synthetic_dataset.csv \
+  --output_dir data
+```
 
 ### 1. Pipeline de Validação e Ajuste de Limiares
 Divide a base de treino de forma estratificada (80/20), aplica Early Stopping (`patience=3`) e calibra os limiares de decisão para as classes ativas (por padrão já usa o `cardiffnlp/twitter-xlm-roberta-base` e os hiperparâmetros campeões):
