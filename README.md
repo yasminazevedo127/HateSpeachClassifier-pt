@@ -39,7 +39,6 @@ HateSpeachClassifier-pt/
 │       ├── train_pipeline.py
 │       └── validation_pipeline.py
 ├── .env.example
-├── CLAUDE.md
 ├── README.md
 └── requirements.txt
 ```
