@@ -1,10 +1,50 @@
 # Classificador de Hate Speech em Português (Twitter-XLM-RoBERTa & BerTimbau Multilabel)
 
-Este repositório contém o pipeline completo para treinamento, validação, busca de hiperparâmetros (W&B Sweep) e avaliação de classificadores multirrótulo de discurso de ódio em português, utilizando *Transfer Learning* com fine-tuning parcial, soma ponderada das últimas camadas, cabeça MLP com Multi-Sample Dropout e calibração de limiares por classe.
+Este repositório contém o pipeline completo para treinamento, validação, busca de hiperparâmetros (W&B Sweep), avaliação e explicabilidade (SHAP) de classificadores multirrótulo de discurso de ódio em português, utilizando *Transfer Learning* com fine-tuning parcial, soma ponderada das últimas camadas, cabeça MLP com Multi-Sample Dropout e calibração de limiares por classe.
 
 O modelo final padrão é baseado no **`cardiffnlp/twitter-xlm-roberta-base`** (pré-treinado em ~198 milhões de tweets), suportando também o **`neuralmind/bert-base-portuguese-cased` (BerTimbau Base)** via `--model_name` para comparação direta.
 
 ## Estrutura do Projeto
+
+```text
+HateSpeachClassifier-pt/
+├── data/
+│   ├── dummy_vote.csv.dvc
+│   ├── synthetic_dataset.csv.dvc
+│   ├── test.csv.dvc
+│   ├── train.csv.dvc
+│   └── train_augmented.csv.dvc
+├── hpc/
+│   ├── run_hpc.sh
+│   ├── run_sweep_hpc.sh
+│   └── sweep.yaml
+├── models/
+│   ├── final_model.dvc
+│   └── final_xlmr.dvc
+├── shap_explanations/
+│   ├── shap_lgbtphobia.csv
+│   ├── shap_racism.csv
+│   ├── shap_values.csv
+│   ├── train_hate_samples.csv
+│   ├── train_lgbtphobia_samples.csv
+│   └── train_racism_samples.csv
+├── src/
+│   ├── __init__.py
+│   ├── data_preprocessor.py
+│   ├── models.py
+│   ├── utils.py
+│   └── pipelines/
+│       ├── evaluate_pipeline.py
+│       ├── explainability_shap.py
+│       ├── train_pipeline.py
+│       └── validation_pipeline.py
+├── .env.example
+├── CLAUDE.md
+├── README.md
+└── requirements.txt
+```
+
+### Descrição dos Módulos e Pastas
 
 *   `src/models.py`: Definição da arquitetura PyTorch `TransformerTransferLearning` (com alias `BerTimbauTransferLearning` para retrocompatibilidade).
 *   `src/utils.py`: Funções utilitárias (carregamento de dados, divisão estratificada, cálculo de pesos de perda, ajuste de limiares e métricas nas classes ativas).
@@ -13,10 +53,11 @@ O modelo final padrão é baseado no **`cardiffnlp/twitter-xlm-roberta-base`** (
 *   `src/pipelines/train_pipeline.py`: Treinamento final utilizando 100% da base de treino consolidada e importação dos limiares calibrados (`--thresholds_from`).
 *   `src/pipelines/evaluate_pipeline.py`: Avaliação exclusiva no conjunto de testes inédito (`data/test.csv`) usando os limiares calibrados.
 *   `src/pipelines/explainability_shap.py`: Explicabilidade das previsões por token com SHAP para um rótulo multilabel por execução.
+*   `shap_explanations/`: Amostras de entrada (`train_*_samples.csv`) e atribuições SHAP geradas por token para classes analisadas (`hate`, `lgbtphobia`, `racism`).
 *   `hpc/sweep.yaml` / `hpc/run_sweep_hpc.sh`: Configuração e execução de busca Bayesiana de hiperparâmetros no W&B Sweep via Slurm.
 *   `hpc/run_hpc.sh`: Script Slurm/Shell para execução completa (`validate`, `train`, `evaluate`, `all`).
 *   `models/*.dvc`: Ponteiros DVC dos modelos finais treinados (`models/final_model` e `models/final_xlmr`).
-*   `data/*.dvc`: Ponteiros DVC dos conjuntos de dados (`train.csv`, `test.csv`, etc.).
+*   `data/*.dvc`: Ponteiros DVC dos conjuntos de dados (`train.csv`, `test.csv`, `train_augmented.csv`, `synthetic_dataset.csv`, `dummy_vote.csv`).
 *   `.env.example`: Modelo das variáveis de ambiente necessárias para o projeto.
 
 ---
@@ -71,11 +112,11 @@ python -m src.pipelines.evaluate_pipeline --test_path data/test.csv --model_dir 
 ```
 
 ### 4. Explicabilidade com SHAP
-O script carrega por padrão o modelo RoBERTa de `models/final_xlmr` (`config.json`, `head.pt` e tokenizer) e valida que o backbone é `cardiffnlp/twitter-xlm-roberta-base`. Como o backbone pré-treinado não é incluído em `head.pt`, ele também precisa estar disponível no cache do Hugging Face ou acessível para download. Informe textos diretamente ou um arquivo CSV/TSV/Parquet com a coluna `text`; não há um conjunto de teste padrão.
+O script carrega por padrão o modelo RoBERTa de `models/final_xlmr` (`config.json`, `head.pt` e tokenizer) e valida que o backbone é `cardiffnlp/twitter-xlm-roberta-base`. Como o backbone pré-treinado não é incluído em `head.pt`, ele também precisa estar disponível no cache do Hugging Face ou acessível para download. Informe textos diretamente ou um arquivo CSV/TSV/Parquet com a coluna `text` (como as amostras em `shap_explanations/train_*_samples.csv`):
 
 ```bash
-# Explicar uma amostra de textos de validação, para a classe "hate"
-python -m src.pipelines.explainability_shap --input_path caminho/validacao.csv --label hate --sample_size 5
+# Explicar uma amostra de textos, para a classe "hate"
+python -m src.pipelines.explainability_shap --input_path shap_explanations/train_hate_samples.csv --label hate --sample_size 5
 
 # Ou explicar textos específicos
 python -m src.pipelines.explainability_shap --text "texto a analisar" --label hate
