@@ -11,8 +11,9 @@ __pycache__/
 tmp_checkpoints/
 tmp_validation_checkpoints/
 validation_model/
-final_model/
 *.out
 *.err
 .vscode/
 pyrefly.toml
+/final_xlmr
+/final_model
