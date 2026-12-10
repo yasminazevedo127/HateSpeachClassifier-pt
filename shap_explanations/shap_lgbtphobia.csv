@@ -1,0 +1,124 @@
+﻿sample_index,label,text,token,shap_value,base_value,predicted_probability
+1,lgbtphobia,@user boiola😔😔😔,,1.5832483768463135e-08,0.056770630180835724,0.9568036794662476
+1,lgbtphobia,@user boiola😔😔😔,@,-0.008373514749109745,0.056770630180835724,0.9568036794662476
+1,lgbtphobia,@user boiola😔😔😔,user ,0.016345974057912827,0.056770630180835724,0.9568036794662476
+1,lgbtphobia,@user boiola😔😔😔,bo,0.5175464798230678,0.056770630180835724,0.9568036794662476
+1,lgbtphobia,@user boiola😔😔😔,iola,0.3881677453755401,0.056770630180835724,0.9568036794662476
+1,lgbtphobia,@user boiola😔😔😔,😔,0.0071459699829574674,0.056770630180835724,0.9568036794662476
+1,lgbtphobia,@user boiola😔😔😔,😔,0.004936084122164175,0.056770630180835724,0.9568036794662476
+1,lgbtphobia,@user boiola😔😔😔,😔,-0.025735720060765743,0.056770630180835724,0.9568036794662476
+1,lgbtphobia,@user boiola😔😔😔,,1.4901161193847656e-08,0.056770630180835724,0.9568036794662476
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,,0.003056137189746667,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,RT ,0.003056137189746667,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,@,-0.03606426150490267,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,cus,0.04120208574041055,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,Ba,0.016638176697783936,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,hia,0.008183965292305518,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,: ,-0.0058617772809110395,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,Dos,-0.016243372978164982,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,si,-0.018345559881522488,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,ê,0.02573089345018021,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,: ,0.020176691903123774,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,Sa,0.19162400069539076,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,pat,0.24911072608441687,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,ão ,0.19354290002956986,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,é ,0.06824289681389928,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,r,0.00031487767895062736,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,revolu,0.00031487767895062736,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,ção,0.12066852798064549,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,! ,-0.0031629959121346474,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,Ex,-0.009201692229306157,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,ist,-0.009201692229306157,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,ência,-0.0055886386411095204,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,s ,-0.0055886386411095204,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,e ,-0.0055886386411095204,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,resistência,-0.009502993619394008,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,s ,-0.009502993619394008,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,das ,-0.009502993619394008,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,lesbian,0.1511731562599942,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,idades ,0.011924619476723654,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,nas ,-0.00815234723680822,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,en,0.0002532393780226509,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,cru,0.0002532393780226509,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,zil,0.009128684142294029,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,hada,0.009128684142294029,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,s ,0.009128684142294029,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,sub,0.003061139122971023,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,alter,0.003061139122971023,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,nas,0.003061139122971023,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,. ,0.003061139122971023,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,Até ,-0.03450013222638518,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,26,-0.048796810121275486,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,/03 ,-0.03131789918678502,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,_,-0.026995608766252795,0.12994058430194855,0.9861049056053162
+4,lgbtphobia,RT @cusBahia: Dossiê: Sapatão é revolução! Existências e resistências das lesbianidades nas encruzilhadas subalternas. Até 26/03 _,,-0.0025242042696724336,0.12994058430194855,0.9861049056053162
+2,lgbtphobia,"@user safado,cretino bixa ruim,nunca jogou cmjgk morte a lucas berti",,0.005803206702694297,0.1038869097828865,0.7295859456062317
+2,lgbtphobia,"@user safado,cretino bixa ruim,nunca jogou cmjgk morte a lucas berti",@,0.04124957672320306,0.1038869097828865,0.7295859456062317
+2,lgbtphobia,"@user safado,cretino bixa ruim,nunca jogou cmjgk morte a lucas berti",user ,0.029142864979803562,0.1038869097828865,0.7295859456062317
+2,lgbtphobia,"@user safado,cretino bixa ruim,nunca jogou cmjgk morte a lucas berti",saf,0.18889011000283062,0.1038869097828865,0.7295859456062317
+2,lgbtphobia,"@user safado,cretino bixa ruim,nunca jogou cmjgk morte a lucas berti",ado,0.0011525616282597184,0.1038869097828865,0.7295859456062317
+2,lgbtphobia,"@user safado,cretino bixa ruim,nunca jogou cmjgk morte a lucas berti",",",0.00986815255600959,0.1038869097828865,0.7295859456062317
+2,lgbtphobia,"@user safado,cretino bixa ruim,nunca jogou cmjgk morte a lucas berti",cre,-0.04996084375306964,0.1038869097828865,0.7295859456062317
+2,lgbtphobia,"@user safado,cretino bixa ruim,nunca jogou cmjgk morte a lucas berti",tino ,-0.08077265182510018,0.1038869097828865,0.7295859456062317
+2,lgbtphobia,"@user safado,cretino bixa ruim,nunca jogou cmjgk morte a lucas berti",bi,0.48944381925684866,0.1038869097828865,0.7295859456062317
+2,lgbtphobia,"@user safado,cretino bixa ruim,nunca jogou cmjgk morte a lucas berti",xa ,0.1602029416098958,0.1038869097828865,0.7295859456062317
+2,lgbtphobia,"@user safado,cretino bixa ruim,nunca jogou cmjgk morte a lucas berti",ruim,-0.052086669456912205,0.1038869097828865,0.7295859456062317
+2,lgbtphobia,"@user safado,cretino bixa ruim,nunca jogou cmjgk morte a lucas berti",",",-0.0009933235123753548,0.1038869097828865,0.7295859456062317
+2,lgbtphobia,"@user safado,cretino bixa ruim,nunca jogou cmjgk morte a lucas berti",nun,-0.02609422820387408,0.1038869097828865,0.7295859456062317
+2,lgbtphobia,"@user safado,cretino bixa ruim,nunca jogou cmjgk morte a lucas berti",ca ,-0.013566054578404874,0.1038869097828865,0.7295859456062317
+2,lgbtphobia,"@user safado,cretino bixa ruim,nunca jogou cmjgk morte a lucas berti",jogo,-0.008819019596558064,0.1038869097828865,0.7295859456062317
+2,lgbtphobia,"@user safado,cretino bixa ruim,nunca jogou cmjgk morte a lucas berti",u ,0.0016134360921569169,0.1038869097828865,0.7295859456062317
+2,lgbtphobia,"@user safado,cretino bixa ruim,nunca jogou cmjgk morte a lucas berti",cm,-0.007960753457155079,0.1038869097828865,0.7295859456062317
+2,lgbtphobia,"@user safado,cretino bixa ruim,nunca jogou cmjgk morte a lucas berti",j,-0.007960753457155079,0.1038869097828865,0.7295859456062317
+2,lgbtphobia,"@user safado,cretino bixa ruim,nunca jogou cmjgk morte a lucas berti",g,0.003357761597726494,0.1038869097828865,0.7295859456062317
+2,lgbtphobia,"@user safado,cretino bixa ruim,nunca jogou cmjgk morte a lucas berti",k ,0.004551352059934288,0.1038869097828865,0.7295859456062317
+2,lgbtphobia,"@user safado,cretino bixa ruim,nunca jogou cmjgk morte a lucas berti",morte ,-0.01217111196768071,0.1038869097828865,0.7295859456062317
+2,lgbtphobia,"@user safado,cretino bixa ruim,nunca jogou cmjgk morte a lucas berti",a ,-0.01217111196768071,0.1038869097828865,0.7295859456062317
+2,lgbtphobia,"@user safado,cretino bixa ruim,nunca jogou cmjgk morte a lucas berti",lu,-0.01192036081504609,0.1038869097828865,0.7295859456062317
+2,lgbtphobia,"@user safado,cretino bixa ruim,nunca jogou cmjgk morte a lucas berti",cas ,-0.01192036081504609,0.1038869097828865,0.7295859456062317
+2,lgbtphobia,"@user safado,cretino bixa ruim,nunca jogou cmjgk morte a lucas berti",ber,-0.004393167993319886,0.1038869097828865,0.7295859456062317
+2,lgbtphobia,"@user safado,cretino bixa ruim,nunca jogou cmjgk morte a lucas berti",ti,-0.004393167993319886,0.1038869097828865,0.7295859456062317
+2,lgbtphobia,"@user safado,cretino bixa ruim,nunca jogou cmjgk morte a lucas berti",,-0.004393167993319886,0.1038869097828865,0.7295859456062317
+0,lgbtphobia,rt @user @user @user vc tá virando viado e fraco kkkkkkkkkk isso sim,,-9.633011982909271e-05,0.1038869097828865,0.9731197953224182
+0,lgbtphobia,rt @user @user @user vc tá virando viado e fraco kkkkkkkkkk isso sim,r,-0.0139576666323202,0.1038869097828865,0.9731197953224182
+0,lgbtphobia,rt @user @user @user vc tá virando viado e fraco kkkkkkkkkk isso sim,rt ,-0.020641001340534006,0.1038869097828865,0.9731197953224182
+0,lgbtphobia,rt @user @user @user vc tá virando viado e fraco kkkkkkkkkk isso sim,@,0.005362759119764502,0.1038869097828865,0.9731197953224182
+0,lgbtphobia,rt @user @user @user vc tá virando viado e fraco kkkkkkkkkk isso sim,user ,-0.00127974314714915,0.1038869097828865,0.9731197953224182
+0,lgbtphobia,rt @user @user @user vc tá virando viado e fraco kkkkkkkkkk isso sim,@,-0.002811954464829926,0.1038869097828865,0.9731197953224182
+0,lgbtphobia,rt @user @user @user vc tá virando viado e fraco kkkkkkkkkk isso sim,user ,-0.001378085805169706,0.1038869097828865,0.9731197953224182
+0,lgbtphobia,rt @user @user @user vc tá virando viado e fraco kkkkkkkkkk isso sim,@,0.0004379113670438528,0.1038869097828865,0.9731197953224182
+0,lgbtphobia,rt @user @user @user vc tá virando viado e fraco kkkkkkkkkk isso sim,user ,0.0023260272573679686,0.1038869097828865,0.9731197953224182
+0,lgbtphobia,rt @user @user @user vc tá virando viado e fraco kkkkkkkkkk isso sim,vc ,0.0008597148116678,0.1038869097828865,0.9731197953224182
+0,lgbtphobia,rt @user @user @user vc tá virando viado e fraco kkkkkkkkkk isso sim,tá ,-0.002120319986715913,0.1038869097828865,0.9731197953224182
+0,lgbtphobia,rt @user @user @user vc tá virando viado e fraco kkkkkkkkkk isso sim,vir,0.05249666981399059,0.1038869097828865,0.9731197953224182
+0,lgbtphobia,rt @user @user @user vc tá virando viado e fraco kkkkkkkkkk isso sim,ando ,-0.03005074438988231,0.1038869097828865,0.9731197953224182
+0,lgbtphobia,rt @user @user @user vc tá virando viado e fraco kkkkkkkkkk isso sim,vi,0.528398274553183,0.1038869097828865,0.9731197953224182
+0,lgbtphobia,rt @user @user @user vc tá virando viado e fraco kkkkkkkkkk isso sim,ado ,0.361909912309784,0.1038869097828865,0.9731197953224182
+0,lgbtphobia,rt @user @user @user vc tá virando viado e fraco kkkkkkkkkk isso sim,e ,0.015701785261626355,0.1038869097828865,0.9731197953224182
+0,lgbtphobia,rt @user @user @user vc tá virando viado e fraco kkkkkkkkkk isso sim,fra,-0.0001742877357173711,0.1038869097828865,0.9731197953224182
+0,lgbtphobia,rt @user @user @user vc tá virando viado e fraco kkkkkkkkkk isso sim,co ,-0.0003560446493793279,0.1038869097828865,0.9731197953224182
+0,lgbtphobia,rt @user @user @user vc tá virando viado e fraco kkkkkkkkkk isso sim,k,-0.0006451547087635845,0.1038869097828865,0.9731197953224182
+0,lgbtphobia,rt @user @user @user vc tá virando viado e fraco kkkkkkkkkk isso sim,kk,-0.0018057662236969918,0.1038869097828865,0.9731197953224182
+0,lgbtphobia,rt @user @user @user vc tá virando viado e fraco kkkkkkkkkk isso sim,kk,-0.0018853674118872732,0.1038869097828865,0.9731197953224182
+0,lgbtphobia,rt @user @user @user vc tá virando viado e fraco kkkkkkkkkk isso sim,kk,-0.001993920508539304,0.1038869097828865,0.9731197953224182
+0,lgbtphobia,rt @user @user @user vc tá virando viado e fraco kkkkkkkkkk isso sim,kk,-0.0032843726221472025,0.1038869097828865,0.9731197953224182
+0,lgbtphobia,rt @user @user @user vc tá virando viado e fraco kkkkkkkkkk isso sim,kk ,-0.0033610524842515588,0.1038869097828865,0.9731197953224182
+0,lgbtphobia,rt @user @user @user vc tá virando viado e fraco kkkkkkkkkk isso sim,isso ,-0.0055346222361549735,0.1038869097828865,0.9731197953224182
+0,lgbtphobia,rt @user @user @user vc tá virando viado e fraco kkkkkkkkkk isso sim,sim,-0.0015156400622799993,0.1038869097828865,0.9731197953224182
+0,lgbtphobia,rt @user @user @user vc tá virando viado e fraco kkkkkkkkkk isso sim,,0.0002010059542953968,0.1038869097828865,0.9731197953224182
+3,lgbtphobia,"@user @user @user @user calma, bicha velha",,1.9761500880122185e-08,0.09801482409238815,0.9232718348503113
+3,lgbtphobia,"@user @user @user @user calma, bicha velha",@,0.006998490745900199,0.09801482409238815,0.9232718348503113
+3,lgbtphobia,"@user @user @user @user calma, bicha velha",user ,-0.002803161070914939,0.09801482409238815,0.9232718348503113
+3,lgbtphobia,"@user @user @user @user calma, bicha velha",@,0.00015055618132464588,0.09801482409238815,0.9232718348503113
+3,lgbtphobia,"@user @user @user @user calma, bicha velha",user ,-0.014158594072796404,0.09801482409238815,0.9232718348503113
+3,lgbtphobia,"@user @user @user @user calma, bicha velha",@,0.0004766413476318121,0.09801482409238815,0.9232718348503113
+3,lgbtphobia,"@user @user @user @user calma, bicha velha",user ,-0.007322638237383217,0.09801482409238815,0.9232718348503113
+3,lgbtphobia,"@user @user @user @user calma, bicha velha",@,0.020718514686450362,0.09801482409238815,0.9232718348503113
+3,lgbtphobia,"@user @user @user @user calma, bicha velha",user ,0.013685115540283732,0.09801482409238815,0.9232718348503113
+3,lgbtphobia,"@user @user @user @user calma, bicha velha",calma,-0.033872324085677974,0.09801482409238815,0.9232718348503113
+3,lgbtphobia,"@user @user @user @user calma, bicha velha",", ",0.04445972718531266,0.09801482409238815,0.9232718348503113
+3,lgbtphobia,"@user @user @user @user calma, bicha velha",bi,0.7087085184466559,0.09801482409238815,0.9232718348503113
+3,lgbtphobia,"@user @user @user @user calma, bicha velha",cha ,0.1414766551752109,0.09801482409238815,0.9232718348503113
+3,lgbtphobia,"@user @user @user @user calma, bicha velha",vel,-0.053304652275983244,0.09801482409238815,0.9232718348503113
+3,lgbtphobia,"@user @user @user @user calma, bicha velha",ha,4.4153130147606134e-05,0.09801482409238815,0.9232718348503113
+3,lgbtphobia,"@user @user @user @user calma, bicha velha",,-1.1699739843606949e-08,0.09801482409238815,0.9232718348503113

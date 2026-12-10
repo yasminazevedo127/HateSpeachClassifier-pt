@@ -1,0 +1,106 @@
+﻿sample_index,label,text,token,shap_value,base_value,predicted_probability
+1,hate,Homem que é homem arrota com suco de laranja.,,-2.7939677238464355e-09,0.1357491910457611,0.9814587235450745
+1,hate,Homem que é homem arrota com suco de laranja.,Home,0.3134675059118308,0.1357491910457611,0.9814587235450745
+1,hate,Homem que é homem arrota com suco de laranja.,m ,0.0805043158470653,0.1357491910457611,0.9814587235450745
+1,hate,Homem que é homem arrota com suco de laranja.,que ,0.0033643292845226824,0.1357491910457611,0.9814587235450745
+1,hate,Homem que é homem arrota com suco de laranja.,é ,0.08090919308597222,0.1357491910457611,0.9814587235450745
+1,hate,Homem que é homem arrota com suco de laranja.,homem ,0.422741440939717,0.1357491910457611,0.9814587235450745
+1,hate,Homem que é homem arrota com suco de laranja.,arro,0.04275797134323511,0.1357491910457611,0.9814587235450745
+1,hate,Homem que é homem arrota com suco de laranja.,ta ,-0.0012030564103042707,0.1357491910457611,0.9814587235450745
+1,hate,Homem que é homem arrota com suco de laranja.,com ,-0.08232996557489969,0.1357491910457611,0.9814587235450745
+1,hate,Homem que é homem arrota com suco de laranja.,su,-0.007548220281023532,0.1357491910457611,0.9814587235450745
+1,hate,Homem que é homem arrota com suco de laranja.,co ,-0.02412941271904856,0.1357491910457611,0.9814587235450745
+1,hate,Homem que é homem arrota com suco de laranja.,de ,-0.012184187129605561,0.1357491910457611,0.9814587235450745
+1,hate,Homem que é homem arrota com suco de laranja.,la,0.030888011126080528,0.1357491910457611,0.9814587235450745
+1,hate,Homem que é homem arrota com suco de laranja.,ranja,0.007426247379044071,0.1357491910457611,0.9814587235450745
+1,hate,Homem que é homem arrota com suco de laranja.,.,-0.00895463750930503,0.1357491910457611,0.9814587235450745
+1,hate,Homem que é homem arrota com suco de laranja.,,0.0,0.1357491910457611,0.9814587235450745
+4,hate,"A esquerda está acabada , já era",,-1.280568540096283e-08,0.11465585976839066,0.9260010123252869
+4,hate,"A esquerda está acabada , já era",A ,-0.02592356374952942,0.11465585976839066,0.9260010123252869
+4,hate,"A esquerda está acabada , já era",esquerda ,0.9093529239471536,0.11465585976839066,0.9260010123252869
+4,hate,"A esquerda está acabada , já era",está ,-0.017122624296462163,0.11465585976839066,0.9260010123252869
+4,hate,"A esquerda está acabada , já era",acaba,-0.041145488794427365,0.11465585976839066,0.9260010123252869
+4,hate,"A esquerda está acabada , já era",da ,0.0013604830601252615,0.11465585976839066,0.9260010123252869
+4,hate,"A esquerda está acabada , já era",",",0.03709130373317748,0.11465585976839066,0.9260010123252869
+4,hate,"A esquerda está acabada , já era",", ",-0.04385105869732797,0.11465585976839066,0.9260010123252869
+4,hate,"A esquerda está acabada , já era",já ,-0.011456300067948177,0.11465585976839066,0.9260010123252869
+4,hate,"A esquerda está acabada , já era",era,0.00948127222363837,0.11465585976839066,0.9260010123252869
+4,hate,"A esquerda está acabada , já era",,-1.0011717677116394e-08,0.11465585976839066,0.9260010123252869
+2,hate,@gui_toscano Eu quero socar o cara que chamou a mulher de burra,,4.307366907596588e-09,0.13898888230323792,0.939748227596283
+2,hate,@gui_toscano Eu quero socar o cara que chamou a mulher de burra,@,-0.02274255023803562,0.13898888230323792,0.939748227596283
+2,hate,@gui_toscano Eu quero socar o cara que chamou a mulher de burra,gui,-0.002643596613779664,0.13898888230323792,0.939748227596283
+2,hate,@gui_toscano Eu quero socar o cara que chamou a mulher de burra,_,-0.023254141444340348,0.13898888230323792,0.939748227596283
+2,hate,@gui_toscano Eu quero socar o cara que chamou a mulher de burra,tos,-0.024707342265173793,0.13898888230323792,0.939748227596283
+2,hate,@gui_toscano Eu quero socar o cara que chamou a mulher de burra,cano ,0.017246732488274574,0.13898888230323792,0.939748227596283
+2,hate,@gui_toscano Eu quero socar o cara que chamou a mulher de burra,Eu ,-0.02168246627843473,0.13898888230323792,0.939748227596283
+2,hate,@gui_toscano Eu quero socar o cara que chamou a mulher de burra,quero ,-0.0008723832288524136,0.13898888230323792,0.939748227596283
+2,hate,@gui_toscano Eu quero socar o cara que chamou a mulher de burra,so,-0.003792861753026955,0.13898888230323792,0.939748227596283
+2,hate,@gui_toscano Eu quero socar o cara que chamou a mulher de burra,car ,0.005698461391148157,0.13898888230323792,0.939748227596283
+2,hate,@gui_toscano Eu quero socar o cara que chamou a mulher de burra,o ,-0.009129341699008364,0.13898888230323792,0.939748227596283
+2,hate,@gui_toscano Eu quero socar o cara que chamou a mulher de burra,cara ,-0.0051896138829761185,0.13898888230323792,0.939748227596283
+2,hate,@gui_toscano Eu quero socar o cara que chamou a mulher de burra,que ,0.011018190263712313,0.13898888230323792,0.939748227596283
+2,hate,@gui_toscano Eu quero socar o cara que chamou a mulher de burra,chamou ,-0.020622111223929096,0.13898888230323792,0.939748227596283
+2,hate,@gui_toscano Eu quero socar o cara que chamou a mulher de burra,a ,0.020267616680939682,0.13898888230323792,0.939748227596283
+2,hate,@gui_toscano Eu quero socar o cara que chamou a mulher de burra,mulher ,0.28942685267247725,0.13898888230323792,0.939748227596283
+2,hate,@gui_toscano Eu quero socar o cara que chamou a mulher de burra,de ,-0.024115550753776915,0.13898888230323792,0.939748227596283
+2,hate,@gui_toscano Eu quero socar o cara que chamou a mulher de burra,burra,0.6158534459391376,0.13898888230323792,0.939748227596283
+2,hate,@gui_toscano Eu quero socar o cara que chamou a mulher de burra,,9.313225746154785e-10,0.13898888230323792,0.939748227596283
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",,-0.006497299880720675,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",essa ,-0.006497299880720675,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",Ana ,-0.01266407745424658,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",Jú,-0.028821723099099472,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",lia,-0.029316888569155708,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",", ",-0.0034669360029511154,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",só ,0.013567181140561366,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",vai ,0.013567181140561366,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",tomar ,0.01274496870991286,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",ver,0.006163216672749038,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",gon,0.006163216672749038,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",ha ,0.0017861230991825113,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",na ,-0.002125232357814509,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",cara ,-0.002125232357814509,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",e ,-0.010407646122205603,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",me ,-0.010407646122205603,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",deixar ,-0.012527775085930315,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",em ,-0.012527775085930315,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",paz,-0.013389059860076357,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",", ",-0.0005624046545043325,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",depois ,-0.01485811491147615,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",que ,-0.004730714863399044,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",eu ,0.0012476092039529854,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",meter ,0.0012476092039529854,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",três ,-0.004710327998812621,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",tapa,0.004488092687097378,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",s ,0.004488092687097378,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",por ,0.004833296945434995,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",dentro ,0.0057480200921418145,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",da ,0.008585973196507743,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",cara ,0.008585973196507743,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",dela,0.004929285865121832,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",. ,0.0007394094718620181,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",Não ,-0.0054258819824705515,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",é ,-0.0054258819824705515,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",possível,-0.03257800048838059,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",", ",-0.019579956773668528,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",por,0.004775413312017918,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",ra ,0.02158165629953146,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",garota ,0.2379611348733306,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",filha ,0.1076469118706882,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",da ,0.07759231177624315,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",puta,0.40061711275484413,0.18576158583164215,0.8961755037307739
+0,hate,"essa Ana Júlia, só vai tomar vergonha na cara e me deixar em paz, depois que eu meter três tapas por dentro da cara dela. Não é possível, porra garota filha da puta",,2.561137080192566e-09,0.18576158583164215,0.8961755037307739
+3,hate,meu primeiro voto foi tão bem dado amo esse velhote link link,,-1.9936123862862587e-09,0.13098588585853577,0.9429357051849365
+3,hate,meu primeiro voto foi tão bem dado amo esse velhote link link,meu ,0.04151891476067249,0.13098588585853577,0.9429357051849365
+3,hate,meu primeiro voto foi tão bem dado amo esse velhote link link,primeiro ,0.003753127864911221,0.13098588585853577,0.9429357051849365
+3,hate,meu primeiro voto foi tão bem dado amo esse velhote link link,voto ,0.06586101006541867,0.13098588585853577,0.9429357051849365
+3,hate,meu primeiro voto foi tão bem dado amo esse velhote link link,foi ,0.02420930146763567,0.13098588585853577,0.9429357051849365
+3,hate,meu primeiro voto foi tão bem dado amo esse velhote link link,tão ,0.01246058575634379,0.13098588585853577,0.9429357051849365
+3,hate,meu primeiro voto foi tão bem dado amo esse velhote link link,bem ,0.006933652068255469,0.13098588585853577,0.9429357051849365
+3,hate,meu primeiro voto foi tão bem dado amo esse velhote link link,dado ,0.014812946552410722,0.13098588585853577,0.9429357051849365
+3,hate,meu primeiro voto foi tão bem dado amo esse velhote link link,amo ,-0.021007526593166403,0.13098588585853577,0.9429357051849365
+3,hate,meu primeiro voto foi tão bem dado amo esse velhote link link,esse ,-0.09997982128697913,0.13098588585853577,0.9429357051849365
+3,hate,meu primeiro voto foi tão bem dado amo esse velhote link link,velho,0.410517355074262,0.13098588585853577,0.9429357051849365
+3,hate,meu primeiro voto foi tão bem dado amo esse velhote link link,te ,0.21194659453249187,0.13098588585853577,0.9429357051849365
+3,hate,meu primeiro voto foi tão bem dado amo esse velhote link link,link ,0.09445444429002237,0.13098588585853577,0.9429357051849365
+3,hate,meu primeiro voto foi tão bem dado amo esse velhote link link,link,0.04646925539418589,0.13098588585853577,0.9429357051849365
+3,hate,meu primeiro voto foi tão bem dado amo esse velhote link link,,-1.862645149230957e-08,0.13098588585853577,0.9429357051849365

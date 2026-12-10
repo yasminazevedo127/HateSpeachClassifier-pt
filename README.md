@@ -66,14 +66,14 @@ python evaluate_pipeline.py --test_path data/test.csv --model_dir final_model
 ```
 
 ### 4. Explicabilidade com SHAP
-O script carrega `config.json`, `head.pt` e o tokenizer salvos pelo treinamento. Como o backbone pré-treinado não é incluído em `head.pt`, ele também precisa estar disponível no cache do Hugging Face ou acessível para download. Informe textos diretamente ou um arquivo CSV/TSV/Parquet com a coluna `text`; não há um conjunto de teste padrão.
+O script carrega por padrão o modelo RoBERTa de `models/final_xlmr` (`config.json`, `head.pt` e tokenizer) e valida que o backbone é `cardiffnlp/twitter-xlm-roberta-base`. Como o backbone pré-treinado não é incluído em `head.pt`, ele também precisa estar disponível no cache do Hugging Face ou acessível para download. Informe textos diretamente ou um arquivo CSV/TSV/Parquet com a coluna `text`; não há um conjunto de teste padrão.
 
 ```bash
 # Explicar uma amostra de textos de validação, para a classe "hate"
-python explainability_shap.py --model_dir final_model --input_path caminho/validacao.csv --label hate --sample_size 5
+python explainability_shap.py --input_path caminho/validacao.csv --label hate --sample_size 5
 
 # Ou explicar textos específicos
-python explainability_shap.py --model_dir final_model --text "texto a analisar" --label hate
+python explainability_shap.py --text "texto a analisar" --label hate
 ```
 
 O resultado padrão é `shap_explanations/shap_values.csv`, com uma linha por token e seu valor SHAP. Valores positivos aumentam a probabilidade prevista para o rótulo escolhido; valores negativos a reduzem. A execução pode ser custosa, especialmente em textos longos; `--max_evals` controla o orçamento mínimo de avaliações por texto.

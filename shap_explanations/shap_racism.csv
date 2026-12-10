@@ -1,0 +1,121 @@
+﻿sample_index,label,text,token,shap_value,base_value,predicted_probability
+1,racism,Vcs não percebem que o racismo acabou com o fim da escravidão???,,0.0,0.10182179510593414,0.8577375411987305
+1,racism,Vcs não percebem que o racismo acabou com o fim da escravidão???,V,-0.03457094402983785,0.10182179510593414,0.8577375411987305
+1,racism,Vcs não percebem que o racismo acabou com o fim da escravidão???,cs ,0.0021607368253171444,0.10182179510593414,0.8577375411987305
+1,racism,Vcs não percebem que o racismo acabou com o fim da escravidão???,não ,-0.020981880525747936,0.10182179510593414,0.8577375411987305
+1,racism,Vcs não percebem que o racismo acabou com o fim da escravidão???,percebe,0.004893079244842132,0.10182179510593414,0.8577375411987305
+1,racism,Vcs não percebem que o racismo acabou com o fim da escravidão???,m ,-0.00022569314266244572,0.10182179510593414,0.8577375411987305
+1,racism,Vcs não percebem que o racismo acabou com o fim da escravidão???,que ,0.022878018658957444,0.10182179510593414,0.8577375411987305
+1,racism,Vcs não percebem que o racismo acabou com o fim da escravidão???,o ,0.009299437733716331,0.10182179510593414,0.8577375411987305
+1,racism,Vcs não percebem que o racismo acabou com o fim da escravidão???,rac,0.6074835161416559,0.10182179510593414,0.8577375411987305
+1,racism,Vcs não percebem que o racismo acabou com o fim da escravidão???,ismo ,0.07299717380374204,0.10182179510593414,0.8577375411987305
+1,racism,Vcs não percebem que o racismo acabou com o fim da escravidão???,acabou ,-0.009018339970498345,0.10182179510593414,0.8577375411987305
+1,racism,Vcs não percebem que o racismo acabou com o fim da escravidão???,com ,-0.005604553790180944,0.10182179510593414,0.8577375411987305
+1,racism,Vcs não percebem que o racismo acabou com o fim da escravidão???,o ,0.0013102010202904542,0.10182179510593414,0.8577375411987305
+1,racism,Vcs não percebem que o racismo acabou com o fim da escravidão???,fim ,0.014881311748952915,0.10182179510593414,0.8577375411987305
+1,racism,Vcs não percebem que o racismo acabou com o fim da escravidão???,da ,-0.023317749400545533,0.10182179510593414,0.8577375411987305
+1,racism,Vcs não percebem que o racismo acabou com o fim da escravidão???,escr,0.0875048988382332,0.10182179510593414,0.8577375411987305
+1,racism,Vcs não percebem que o racismo acabou com o fim da escravidão???,avi,0.09917900961590931,0.10182179510593414,0.8577375411987305
+1,racism,Vcs não percebem que o racismo acabou com o fim da escravidão???,dão,-0.014133760123513639,0.10182179510593414,0.8577375411987305
+1,racism,Vcs não percebem que o racismo acabou com o fim da escravidão???,???,-0.05884114280343056,0.10182179510593414,0.8577375411987305
+1,racism,Vcs não percebem que o racismo acabou com o fim da escravidão???,,2.2426247596740723e-05,0.10182179510593414,0.8577375411987305
+4,racism,Velho babão só fala as negras.,,-5.587935447692871e-09,0.09929540008306503,0.7125034332275391
+4,racism,Velho babão só fala as negras.,Vel,-0.1136219329200685,0.09929540008306503,0.7125034332275391
+4,racism,Velho babão só fala as negras.,ho ,0.005373416002839804,0.09929540008306503,0.7125034332275391
+4,racism,Velho babão só fala as negras.,bab,0.006077165715396404,0.09929540008306503,0.7125034332275391
+4,racism,Velho babão só fala as negras.,ão ,0.038202752359211445,0.09929540008306503,0.7125034332275391
+4,racism,Velho babão só fala as negras.,só ,-0.02861006706370972,0.09929540008306503,0.7125034332275391
+4,racism,Velho babão só fala as negras.,fala ,0.022626949968980625,0.09929540008306503,0.7125034332275391
+4,racism,Velho babão só fala as negras.,as ,0.07619099045405164,0.09929540008306503,0.7125034332275391
+4,racism,Velho babão só fala as negras.,negra,0.6785960941633675,0.09929540008306503,0.7125034332275391
+4,racism,Velho babão só fala as negras.,s,0.007560700556496158,0.09929540008306503,0.7125034332275391
+4,racism,Velho babão só fala as negras.,.,-0.0791880305041559,0.09929540008306503,0.7125034332275391
+4,racism,Velho babão só fala as negras.,,0.0,0.09929540008306503,0.7125034332275391
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",,0.0036961017072566654,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",@,0.0036961017072566654,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",user ,0.0036961017072566654,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",gr,0.005244618795196792,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",t ,0.005244618795196792,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",tu ,0.010458286899457951,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",é ,0.010458286899457951,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",forte ,-0.007004991502617486,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",pra ,-0.007004991502617486,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",cr,-0.0043760958156781275,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",c,-0.0043760958156781275,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",",",-0.0010612665879307314,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",des,0.007154154741632131,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",anima ,0.008445821852850107,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",não,0.004851629875095871,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",. ,0.0012651086581172422,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",have,0.01715111266821623,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",rá ,0.00509115937165916,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",dias ,0.005221725325100124,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",ruin,0.001487533872326215,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",s ,0.001487533872326215,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",e ,0.0026059746354197464,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",have,-0.0001160044630523771,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",rá ,-0.0001160044630523771,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",dias ,0.0018967191281262785,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",bons,-0.0017880721425171942,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",! ,-0.00980143912602216,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",tô ,-0.014432126318570226,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",aqui,-0.0025193590088747444,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",",",0.0024564867955632506,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",se ,0.00509566529404505,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",quiser ,0.005912627044433195,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",conversa,0.005449342375920554,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",r ,0.007842812056021232,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",me ,0.00684011180364039,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",chama,0.008686696295072103,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",. ,0.014747373293530906,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",te ,-0.0032124575700436253,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",amo ,-0.0038360401995305438,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",maca,0.07841357726283604,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",ca,0.05499686911934987,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",😍,0.020240970508893952,0.11132358759641647,0.36116164922714233
+2,racism,"@user grt tu é forte pra crc,desanima não. haverá dias ruins e haverá dias bons! tô aqui,se quiser conversar me chama. te amo macaca😍",,-0.000352116214344278,0.11132358759641647,0.36116164922714233
+0,racism,",,,,, os negros que estudem eu estudei ,,,,,,,,,",,-0.004858591128140688,0.10116281360387802,0.9117023348808289
+0,racism,",,,,, os negros que estudem eu estudei ,,,,,,,,,",",",-0.004858591128140688,0.10116281360387802,0.9117023348808289
+0,racism,",,,,, os negros que estudem eu estudei ,,,,,,,,,",",",-0.005274226889014244,0.10116281360387802,0.9117023348808289
+0,racism,",,,,, os negros que estudem eu estudei ,,,,,,,,,",",",-0.005274226889014244,0.10116281360387802,0.9117023348808289
+0,racism,",,,,, os negros que estudem eu estudei ,,,,,,,,,",",",-0.0010389890133713682,0.10116281360387802,0.9117023348808289
+0,racism,",,,,, os negros que estudem eu estudei ,,,,,,,,,",",",-0.0010389890133713682,0.10116281360387802,0.9117023348808289
+0,racism,",,,,, os negros que estudem eu estudei ,,,,,,,,,",", ",-0.0010389890133713682,0.10116281360387802,0.9117023348808289
+0,racism,",,,,, os negros que estudem eu estudei ,,,,,,,,,",os ,0.0014310165934148245,0.10116281360387802,0.9117023348808289
+0,racism,",,,,, os negros que estudem eu estudei ,,,,,,,,,",negro,0.7687248116462797,0.10116281360387802,0.9117023348808289
+0,racism,",,,,, os negros que estudem eu estudei ,,,,,,,,,",s ,0.06438109245482337,0.10116281360387802,0.9117023348808289
+0,racism,",,,,, os negros que estudem eu estudei ,,,,,,,,,",que ,0.007732199917275769,0.10116281360387802,0.9117023348808289
+0,racism,",,,,, os negros que estudem eu estudei ,,,,,,,,,",estu,0.007732199917275769,0.10116281360387802,0.9117023348808289
+0,racism,",,,,, os negros que estudem eu estudei ,,,,,,,,,",dem ,0.007732199917275769,0.10116281360387802,0.9117023348808289
+0,racism,",,,,, os negros que estudem eu estudei ,,,,,,,,,",eu ,-0.002279351552715525,0.10116281360387802,0.9117023348808289
+0,racism,",,,,, os negros que estudem eu estudei ,,,,,,,,,",estu,-0.002279351552715525,0.10116281360387802,0.9117023348808289
+0,racism,",,,,, os negros que estudem eu estudei ,,,,,,,,,",dei ,-0.002279351552715525,0.10116281360387802,0.9117023348808289
+0,racism,",,,,, os negros que estudem eu estudei ,,,,,,,,,",",",-0.002279351552715525,0.10116281360387802,0.9117023348808289
+0,racism,",,,,, os negros que estudem eu estudei ,,,,,,,,,",",",-0.0007650020415894687,0.10116281360387802,0.9117023348808289
+0,racism,",,,,, os negros que estudem eu estudei ,,,,,,,,,",",",-0.0007650020415894687,0.10116281360387802,0.9117023348808289
+0,racism,",,,,, os negros que estudem eu estudei ,,,,,,,,,",",",-0.0013729265774600208,0.10116281360387802,0.9117023348808289
+0,racism,",,,,, os negros que estudem eu estudei ,,,,,,,,,",",",-0.0013729265774600208,0.10116281360387802,0.9117023348808289
+0,racism,",,,,, os negros que estudem eu estudei ,,,,,,,,,",",",-0.0032628877088427544,0.10116281360387802,0.9117023348808289
+0,racism,",,,,, os negros que estudem eu estudei ,,,,,,,,,",",",-0.0032628877088427544,0.10116281360387802,0.9117023348808289
+0,racism,",,,,, os negros que estudem eu estudei ,,,,,,,,,",",",-0.0032628877088427544,0.10116281360387802,0.9117023348808289
+0,racism,",,,,, os negros que estudem eu estudei ,,,,,,,,,",",",-0.0032628877088427544,0.10116281360387802,0.9117023348808289
+0,racism,",,,,, os negros que estudem eu estudei ,,,,,,,,,",",",-0.002273129648528993,0.10116281360387802,0.9117023348808289
+0,racism,",,,,, os negros que estudem eu estudei ,,,,,,,,,",,-0.002273129648528993,0.10116281360387802,0.9117023348808289
+3,racism,cadê as provas de q existe racismo? é tudo vitimismo,,-4.452886059880257e-09,0.10637311637401581,0.938495934009552
+3,racism,cadê as provas de q existe racismo? é tudo vitimismo,ca,0.0648655677359784,0.10637311637401581,0.938495934009552
+3,racism,cadê as provas de q existe racismo? é tudo vitimismo,dê ,-0.04417183062469121,0.10637311637401581,0.938495934009552
+3,racism,cadê as provas de q existe racismo? é tudo vitimismo,as ,-0.0030303982396920523,0.10637311637401581,0.938495934009552
+3,racism,cadê as provas de q existe racismo? é tudo vitimismo,prova,-0.034115771520494796,0.10637311637401581,0.938495934009552
+3,racism,cadê as provas de q existe racismo? é tudo vitimismo,s ,-0.011181834085922068,0.10637311637401581,0.938495934009552
+3,racism,cadê as provas de q existe racismo? é tudo vitimismo,de ,-0.0006284334085648879,0.10637311637401581,0.938495934009552
+3,racism,cadê as provas de q existe racismo? é tudo vitimismo,q ,0.07958947656152304,0.10637311637401581,0.938495934009552
+3,racism,cadê as provas de q existe racismo? é tudo vitimismo,existe ,0.13726942718494684,0.10637311637401581,0.938495934009552
+3,racism,cadê as provas de q existe racismo? é tudo vitimismo,rac,0.5360500533133745,0.10637311637401581,0.938495934009552
+3,racism,cadê as provas de q existe racismo? é tudo vitimismo,ismo,0.053556728293187916,0.10637311637401581,0.938495934009552
+3,racism,cadê as provas de q existe racismo? é tudo vitimismo,? ,-0.0562308132648468,0.10637311637401581,0.938495934009552
+3,racism,cadê as provas de q existe racismo? é tudo vitimismo,é ,0.00818653590977192,0.10637311637401581,0.938495934009552
+3,racism,cadê as provas de q existe racismo? é tudo vitimismo,tudo ,0.026547344401478767,0.10637311637401581,0.938495934009552
+3,racism,cadê as provas de q existe racismo? é tudo vitimismo,vi,0.019311435287818313,0.10637311637401581,0.938495934009552
+3,racism,cadê as provas de q existe racismo? é tudo vitimismo,tim,0.01670393138192594,0.10637311637401581,0.938495934009552
+3,racism,cadê as provas de q existe racismo? é tudo vitimismo,ismo,0.03940138267353177,0.10637311637401581,0.938495934009552
+3,racism,cadê as provas de q existe racismo? é tudo vitimismo,,2.0489096641540527e-08,0.10637311637401581,0.938495934009552

@@ -25,6 +25,7 @@ LABEL_COLS = [
     "xenophobia",
     "other",
 ]
+ROBERTA_MODEL_NAME = "cardiffnlp/twitter-xlm-roberta-base"
 
 
 def parse_args():
@@ -34,8 +35,8 @@ def parse_args():
     parser.add_argument(
         "--model_dir",
         type=Path,
-        default=Path("final_model"),
-        help="Diretório com config.json, head.pt e tokenizer.",
+        default=Path("models/final_xlmr"),
+        help="Diretório do modelo RoBERTa com config.json, head.pt e tokenizer.",
     )
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument(
@@ -93,6 +94,11 @@ def load_model(model_dir, device):
     model_kwargs = meta.get("model_kwargs")
     if not isinstance(model_kwargs, dict):
         raise ValueError(f"'model_kwargs' ausente ou inválido em {config_path}")
+    if model_kwargs.get("model_name") != ROBERTA_MODEL_NAME:
+        raise ValueError(
+            "Este script está configurado apenas para o modelo "
+            f"{ROBERTA_MODEL_NAME}; verifique o diretório {model_dir}."
+        )
 
     labels = meta.get("labels", LABEL_COLS)
     if not isinstance(labels, list) or len(labels) != model_kwargs.get("num_labels"):
