@@ -1,0 +1,6 @@
+outs:
+- md5: 1bce282dc7adda70b7fa5f14373475c3.dir
+  size: 132130930
+  nfiles: 4
+  hash: md5
+  path: final_xlmr
