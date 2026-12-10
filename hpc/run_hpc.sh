@@ -14,7 +14,8 @@
 
 set -euo pipefail
 
-PROJECT_DIR="${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
+# Sempre execute sbatch hpc/run_hpc.sh a partir da raiz do projeto
+PROJECT_DIR="${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 cd "$PROJECT_DIR"
 
 # Carrega variáveis de ambiente do .env, se existir
@@ -53,14 +54,14 @@ UNFREEZE_LAYERS="${UNFREEZE_LAYERS:-4}"
 BACKBONE_LR="${BACKBONE_LR:-0.00004525080494898375}"
 SEED="${SEED:-42}"
 VAL_OUTPUT_DIR="${VAL_OUTPUT_DIR:-validation_model}"
-FINAL_OUTPUT_DIR="${FINAL_OUTPUT_DIR:-final_model}"
+FINAL_OUTPUT_DIR="${FINAL_OUTPUT_DIR:-models/final_model}"
 EVAL_MODEL_DIR="${EVAL_MODEL_DIR:-$FINAL_OUTPUT_DIR}"
 THRESHOLDS_FROM="${THRESHOLDS_FROM:-}"
 
 usage() {
     cat <<EOF
-Uso: $0 [validate|train|evaluate|all|dvc-pull]
-  Ou via Slurm: sbatch $0 [validate|train|evaluate|all|dvc-pull]
+Uso: hpc/run_hpc.sh [validate|train|evaluate|all|dvc-pull]
+  Ou via Slurm (da raiz do projeto): sbatch hpc/run_hpc.sh [validate|train|evaluate|all|dvc-pull]
 
 Variáveis de ambiente opcionais:
   PIPELINE           Estágio a executar (padrão: all)
@@ -107,7 +108,7 @@ fi
 
 run_validate() {
     echo ">>> Executando pipeline de validação (max_epochs=$VAL_EPOCHS, patience=$EARLY_STOPPING_PATIENCE)..."
-    "$PYTHON_BIN" validation_pipeline.py \
+    "$PYTHON_BIN" -m src.pipelines.validation_pipeline \
         --model_name "$MODEL_NAME" \
         --train_path "$TRAIN_PATH" \
         --val_size "$VAL_SIZE" \
@@ -143,7 +144,7 @@ run_train() {
         extra_args+=(--thresholds_from "$VAL_OUTPUT_DIR/config.json")
     fi
 
-    "$PYTHON_BIN" train_pipeline.py \
+    "$PYTHON_BIN" -m src.pipelines.train_pipeline \
         --model_name "$MODEL_NAME" \
         --train_path "$TRAIN_PATH" \
         --epochs "$train_epochs" \
@@ -166,7 +167,7 @@ run_train() {
 
 run_evaluate() {
     echo ">>> Executando pipeline de avaliação..."
-    "$PYTHON_BIN" evaluate_pipeline.py \
+    "$PYTHON_BIN" -m src.pipelines.evaluate_pipeline \
         --test_path "$TEST_PATH" \
         --model_dir "$EVAL_MODEL_DIR"
 }
