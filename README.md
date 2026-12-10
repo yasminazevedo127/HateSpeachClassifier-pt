@@ -11,6 +11,7 @@ O modelo final padrão é baseado no **`cardiffnlp/twitter-xlm-roberta-base`** (
 *   `validation_pipeline.py`: Validação estratificada com Early Stopping, calibração fina de limiares por classe e envio de métricas/tabelas/gráficos ao W&B.
 *   `train_pipeline.py`: Treinamento final utilizando 100% da base de treino consolidada e importação dos limiares calibrados (`--thresholds_from`).
 *   `evaluate_pipeline.py`: Avaliação exclusiva no conjunto de testes inédito (`data/test.csv`) usando os limiares calibrados.
+*   `explainability_shap.py`: Explicabilidade das previsões por token com SHAP para um rótulo multilabel por execução.
 *   `sweep.yaml` / `run_sweep_hpc.sh`: Configuração e execução de busca Bayesiana de hiperparâmetros no W&B Sweep via Slurm.
 *   `run_hpc.sh`: Script Slurm/Shell para execução completa (`validate`, `train`, `evaluate`, `all`).
 *   `.env.example`: Modelo das variáveis de ambiente necessárias para o projeto.
@@ -63,6 +64,19 @@ Avalia o modelo final treinado usando a base de teste inédita (`data/test.csv`)
 ```bash
 python evaluate_pipeline.py --test_path data/test.csv --model_dir final_model
 ```
+
+### 4. Explicabilidade com SHAP
+O script carrega `config.json`, `head.pt` e o tokenizer salvos pelo treinamento. Como o backbone pré-treinado não é incluído em `head.pt`, ele também precisa estar disponível no cache do Hugging Face ou acessível para download. Informe textos diretamente ou um arquivo CSV/TSV/Parquet com a coluna `text`; não há um conjunto de teste padrão.
+
+```bash
+# Explicar uma amostra de textos de validação, para a classe "hate"
+python explainability_shap.py --model_dir final_model --input_path caminho/validacao.csv --label hate --sample_size 5
+
+# Ou explicar textos específicos
+python explainability_shap.py --model_dir final_model --text "texto a analisar" --label hate
+```
+
+O resultado padrão é `shap_explanations/shap_values.csv`, com uma linha por token e seu valor SHAP. Valores positivos aumentam a probabilidade prevista para o rótulo escolhido; valores negativos a reduzem. A execução pode ser custosa, especialmente em textos longos; `--max_evals` controla o orçamento mínimo de avaliações por texto.
 
 ---
 
