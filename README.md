@@ -61,6 +61,49 @@ HateSpeachClassifier-pt/
 
 ---
 
+## Fluxo do Pipeline
+
+```mermaid
+flowchart TD
+    DVC[("DVC / Azure Blob<br/>data/train.csv & data/test.csv")] --> SPLIT["Divisão Estratificada (80/20)<br/>src/utils.py"]
+    
+    subgraph Tuning["1. Otimização & Validação"]
+        SPLIT --> SWEEP["W&B Sweep (hpc/sweep.yaml)<br/>Busca Bayesiana de Hiperparâmetros"]
+        SPLIT --> VAL["validation_pipeline.py<br/>Early Stopping + Calibração de Limiares"]
+        SWEEP -.-> VAL
+        VAL --> CFG["validation_model/config.json<br/>(best_epoch + thresholds por classe)"]
+    end
+
+    subgraph Final["2. Treinamento & Avaliação"]
+        DVC -->|100% train.csv| TRAIN["train_pipeline.py"]
+        CFG --> TRAIN
+        TRAIN --> MODEL[("models/final_xlmr<br/>head.pt + config.json + tokenizer")]
+        
+        DVC -->|test.csv inédito| EVAL["evaluate_pipeline.py"]
+        MODEL --> EVAL
+        EVAL --> WB[("Weights & Biases<br/>Métricas, Tabelas & Gráficos")]
+    end
+
+    subgraph XAI["3. Explicabilidade"]
+        MODEL --> SHAP["explainability_shap.py<br/>Atribuição SHAP por Token"]
+        SHAP --> CSV["shap_explanations/*.csv"]
+    end
+```
+
+## Arquitetura do Modelo (`TransformerTransferLearning`)
+
+```mermaid
+flowchart LR
+    TXT["Texto de Entrada<br/>(Tweet em Português)"] --> TOK["Tokenizer<br/>(Twitter-XLM-RoBERTa / BerTimbau)"]
+    TOK --> BB["Backbone Transformer<br/>(Últimas N camadas descongeladas)"]
+    BB --> WSUM["Soma Ponderada<br/>(num_last_layers)"]
+    WSUM --> POOL["Pooling<br/>(mean / mean_max)"]
+    POOL --> LN["LayerNorm"]
+    LN --> MSD["Multi-Sample Dropout<br/>(K amostras em paralelo)"]
+    MSD --> MLP["Cabeça Classificadora<br/>([Linear + GELU] → Linear)"]
+    MLP --> LOGITS["13 Logits Multirrótulo<br/>(9 classes ativas)"]
+```
+
 ## Configuração e Instalação
 
 ### 1. Clonar e Instalar as Dependências
