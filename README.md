@@ -1,14 +1,18 @@
-# Classificador de Hate Speech em Português (BerTimbau Multilabel)
+# Classificador de Hate Speech em Português (Twitter-XLM-RoBERTa & BerTimbau Multilabel)
 
-Este repositório contém o pipeline completo para o treinamento, validação e avaliação de um modelo baseado no **BerTimbau (BERT base)** adaptado para a tarefa de classificação multirrótulo de discursos de ódio em português, utilizando a técnica de *Transfer Learning* (extração de features com as últimas camadas ponderadas e cabeça de classificação customizada).
+Este repositório contém o pipeline completo para treinamento, validação, busca de hiperparâmetros (W&B Sweep) e avaliação de classificadores multirrótulo de discurso de ódio em português, utilizando *Transfer Learning* com fine-tuning parcial, soma ponderada das últimas camadas, cabeça MLP com Multi-Sample Dropout e calibração de limiares por classe.
+
+O modelo final padrão é baseado no **`cardiffnlp/twitter-xlm-roberta-base`** (pré-treinado em ~198 milhões de tweets), suportando também o **`neuralmind/bert-base-portuguese-cased` (BerTimbau Base)** via `--model_name` para comparação direta.
 
 ## Estrutura do Projeto
 
-*   `src/models.py`: Definição da arquitetura PyTorch `BerTimbauTransferLearning`.
-*   `src/utils.py`: Funções utilitárias (carregamento de dados, divisão estratificada, cálculo de pesos de perda e métricas).
-*   `train_pipeline.py`: Script CLI para treinamento completo utilizando o dataset consolidado.
-*   `validation_pipeline.py`: Script CLI para treino com validação cruzada e calibração fina de limiares por classe.
-*   `evaluate_pipeline.py`: Script CLI para avaliação exclusiva no conjunto de testes usando os limiares gerados.
+*   `src/models.py`: Definição da arquitetura PyTorch `TransformerTransferLearning` (com alias `BerTimbauTransferLearning` para retrocompatibilidade).
+*   `src/utils.py`: Funções utilitárias (carregamento de dados, divisão estratificada, cálculo de pesos de perda, ajuste de limiares e métricas nas classes ativas).
+*   `validation_pipeline.py`: Validação estratificada com Early Stopping, calibração fina de limiares por classe e envio de métricas/tabelas/gráficos ao W&B.
+*   `train_pipeline.py`: Treinamento final utilizando 100% da base de treino consolidada e importação dos limiares calibrados (`--thresholds_from`).
+*   `evaluate_pipeline.py`: Avaliação exclusiva no conjunto de testes inédito (`data/test.csv`) usando os limiares calibrados.
+*   `sweep.yaml` / `run_sweep_hpc.sh`: Configuração e execução de busca Bayesiana de hiperparâmetros no W&B Sweep via Slurm.
+*   `run_hpc.sh`: Script Slurm/Shell para execução completa (`validate`, `train`, `evaluate`, `all`).
 *   `.env.example`: Modelo das variáveis de ambiente necessárias para o projeto.
 
 ---
@@ -40,22 +44,43 @@ dvc pull
 ## Como Executar os Pipelines (CLI)
 
 ### 1. Pipeline de Validação e Ajuste de Limiares
-Este script divide a base de treino de forma estratificada e calibra os limiares de decisão individuais para cada uma das 13 classes na validação:
+Divide a base de treino de forma estratificada (80/20), aplica Early Stopping (`patience=3`) e calibra os limiares de decisão para as classes ativas (por padrão já usa o `cardiffnlp/twitter-xlm-roberta-base` e os hiperparâmetros campeões):
 ```bash
-python validation_pipeline.py --train_path data/train.csv --val_size 0.20 --epochs 10 --batch_size 32 --lr 2e-5 --output_dir validation_model
+python validation_pipeline.py --train_path data/train.csv --output_dir validation_model
+
+# Para reproduzir o baseline comparativo com BerTimbau Base:
+python validation_pipeline.py --model_name neuralmind/bert-base-portuguese-cased --output_dir validation_bertimbau
 ```
 
 ### 2. Pipeline de Treinamento Final
-Treina o modelo na base de treino unificada, utilizando hiperparâmetros específicos:
+Treina o modelo em 100% da base de treino unificada importando os limiares calibrados na validação:
 ```bash
-python train_pipeline.py --train_path data/train.csv --epochs 10 --batch_size 32 --lr 2e-5 --output_dir final_model
+python train_pipeline.py --train_path data/train.csv --thresholds_from validation_model/config.json --output_dir final_model
 ```
 
 ### 3. Pipeline de Avaliação
-Avalia o modelo final treinado usando a base de teste inédita e os limiares calibrados na validação:
+Avalia o modelo final treinado usando a base de teste inédita (`data/test.csv`) e envia as métricas e gráficos por classe ao W&B:
 ```bash
 python evaluate_pipeline.py --test_path data/test.csv --model_dir final_model
 ```
+
+---
+
+## Comparativo de Modelos no Conjunto de Teste (`data/test.csv`)
+
+Resultados obtidos sob o mesmo protocolo experimental (mesma cabeça customizada, `unfreeze_layers=4`, `hidden_dim=512`, `pooling=mean`, `dropout=0.4`, `max_pos_weight=3.0` e limiares calibrados na validação):
+
+| Métrica | BerTimbau Base | Twitter-XLM-RoBERTa Base (Modelo Final) |
+| :--- | :---: | :---: |
+| **F1-Macro** | 0,5615 | **0,5784** |
+| **F1-Micro** | 0,6253 | **0,6526** |
+| **F1-Weighted** | 0,6278 | **0,6528** |
+| **AP Macro (PR-AUC)** | 0,5583 | **0,5863** |
+| **ROC-AUC Macro** | 0,9222 | **0,9386** |
+| **Precision Macro** | 0,5476 | **0,5936** |
+| **Recall Macro** | **0,5889** | 0,5768 |
+| **Subset Accuracy** | 73,48% | **75,99%** |
+| **Hamming Accuracy** | 94,74% | **95,44%** |
 
 ---
 

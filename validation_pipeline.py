@@ -13,7 +13,7 @@ from sklearn.metrics import f1_score, precision_score, recall_score, average_pre
 from transformers import AutoTokenizer, DataCollatorWithPadding, EarlyStoppingCallback, Trainer, TrainingArguments, set_seed
 from datasets import Dataset
 
-from src.models import BerTimbauTransferLearning
+from src.models import TransformerTransferLearning
 from src.utils import load_table, multilabel_split, compute_pos_weight, tune_thresholds, multilabel_metrics
 
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
@@ -28,23 +28,23 @@ RARE_COLS = ['ageism', 'aporophobia', 'capacitism', 'religious_intolerance']
 
 def parse_args():
     parser = argparse.ArgumentParser(description="Pipeline de Validação e Ajuste de Limiares")
-    parser.add_argument("--model_name", type=str, default="neuralmind/bert-base-portuguese-cased", help="Modelo base")
+    parser.add_argument("--model_name", type=str, default="cardiffnlp/twitter-xlm-roberta-base", help="Modelo base do HuggingFace")
     parser.add_argument("--train_path", type=str, default="data/train.csv", help="Caminho dos dados de treino")
     parser.add_argument("--val_size", type=float, default=0.20, help="Proporção de validação")
     parser.add_argument("--epochs", type=int, default=20, help="Número máximo de épocas")
     parser.add_argument("--early_stopping_patience", type=int, default=3, help="Paciência do early stopping em épocas (0 desativa)")
     parser.add_argument("--batch_size", type=int, default=32, help="Tamanho do batch")
-    parser.add_argument("--lr", type=float, default=2e-5, help="Taxa de aprendizado")
+    parser.add_argument("--lr", type=float, default=5.8376e-5, help="Taxa de aprendizado da cabeça")
     parser.add_argument("--weight_decay", type=float, default=0.01, help="Weight decay do otimizador")
     parser.add_argument("--max_length", type=int, default=128, help="Comprimento máximo de tokens")
-    parser.add_argument("--max_pos_weight", type=float, default=20.0, help="Limite máximo do pos_weight na BCE")
-    parser.add_argument("--num_last_layers", type=int, default=4, help="Número de últimas camadas do BERT ponderadas")
-    parser.add_argument("--pooling", type=str, default="mean_max", choices=["mean", "mean_max"], help="Tipo de pooling")
-    parser.add_argument("--hidden_dim", type=int, default=256, help="Dimensão da camada oculta (0 para linear direta)")
-    parser.add_argument("--dropout", type=float, default=0.3, help="Taxa de dropout da cabeça")
+    parser.add_argument("--max_pos_weight", type=float, default=3.0, help="Limite máximo do pos_weight na BCE")
+    parser.add_argument("--num_last_layers", type=int, default=4, help="Número de últimas camadas do backbone ponderadas")
+    parser.add_argument("--pooling", type=str, default="mean", choices=["mean", "mean_max"], help="Tipo de pooling")
+    parser.add_argument("--hidden_dim", type=int, default=512, help="Dimensão da camada oculta (0 para linear direta)")
+    parser.add_argument("--dropout", type=float, default=0.4, help="Taxa de dropout da cabeça")
     parser.add_argument("--num_dropout_samples", type=int, default=4, help="Número de amostras de multi-sample dropout")
-    parser.add_argument("--unfreeze_layers", type=int, default=0, help="Número de últimas camadas do BerTimbau a descongelar (0 = congelado)")
-    parser.add_argument("--backbone_lr", type=float, default=2e-5, help="Taxa de aprendizado para camadas descongeladas do BerTimbau")
+    parser.add_argument("--unfreeze_layers", type=int, default=4, help="Número de últimas camadas do backbone a descongelar (0 = congelado)")
+    parser.add_argument("--backbone_lr", type=float, default=4.5251e-5, help="Taxa de aprendizado para camadas descongeladas do backbone")
     parser.add_argument("--output_dir", type=str, default="validation_model", help="Diretório de saída")
     parser.add_argument("--seed", type=int, default=42, help="Seed global")
     parser.add_argument("--skip_save", action="store_true", help="Não salva head.pt/tokenizer em disco (útil em W&B Sweeps)")
@@ -178,7 +178,7 @@ def main():
         "num_dropout_samples": args.num_dropout_samples,
         "unfreeze_layers": args.unfreeze_layers,
     }
-    model = BerTimbauTransferLearning(**model_kwargs)
+    model = TransformerTransferLearning(**model_kwargs)
     pos_weight = compute_pos_weight(train_df[LABEL_COLS].values, max_weight=args.max_pos_weight)
 
     tmp_dir = Path("./tmp_validation_checkpoints") / run_id

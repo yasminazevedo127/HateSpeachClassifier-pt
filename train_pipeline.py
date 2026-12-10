@@ -11,7 +11,7 @@ from pathlib import Path
 from transformers import AutoTokenizer, DataCollatorWithPadding, Trainer, TrainingArguments, set_seed
 from datasets import Dataset
 
-from src.models import BerTimbauTransferLearning
+from src.models import TransformerTransferLearning
 from src.utils import load_table, compute_pos_weight, multilabel_metrics
 
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
@@ -27,22 +27,22 @@ LABEL_COLS = [
 RARE_COLS = ['ageism', 'aporophobia', 'capacitism', 'religious_intolerance']
 
 def parse_args():
-    parser = argparse.ArgumentParser(description="Pipeline de Treinamento Autônomo para o BerTimbau")
-    parser.add_argument("--model_name", type=str, default="neuralmind/bert-base-portuguese-cased", help="Modelo base")
+    parser = argparse.ArgumentParser(description="Pipeline de Treinamento Final Multirrótulo (Transformer Transfer Learning)")
+    parser.add_argument("--model_name", type=str, default="cardiffnlp/twitter-xlm-roberta-base", help="Modelo base do HuggingFace")
     parser.add_argument("--train_path", type=str, default="data/train.csv", help="Caminho dos dados de treino")
-    parser.add_argument("--epochs", type=int, default=10, help="Número de épocas")
+    parser.add_argument("--epochs", type=int, default=4, help="Número de épocas")
     parser.add_argument("--batch_size", type=int, default=32, help="Tamanho do batch")
-    parser.add_argument("--lr", type=float, default=2e-5, help="Taxa de aprendizado")
+    parser.add_argument("--lr", type=float, default=5.8376e-5, help="Taxa de aprendizado da cabeça")
     parser.add_argument("--weight_decay", type=float, default=0.01, help="Weight decay do otimizador")
     parser.add_argument("--max_length", type=int, default=128, help="Comprimento máximo de tokens")
-    parser.add_argument("--max_pos_weight", type=float, default=20.0, help="Limite máximo do pos_weight na BCE")
-    parser.add_argument("--num_last_layers", type=int, default=4, help="Número de últimas camadas do BERT ponderadas")
-    parser.add_argument("--pooling", type=str, default="mean_max", choices=["mean", "mean_max"], help="Tipo de pooling")
-    parser.add_argument("--hidden_dim", type=int, default=256, help="Dimensão da camada oculta (0 para linear direta)")
-    parser.add_argument("--dropout", type=float, default=0.3, help="Taxa de dropout da cabeça")
+    parser.add_argument("--max_pos_weight", type=float, default=3.0, help="Limite máximo do pos_weight na BCE")
+    parser.add_argument("--num_last_layers", type=int, default=4, help="Número de últimas camadas do backbone ponderadas")
+    parser.add_argument("--pooling", type=str, default="mean", choices=["mean", "mean_max"], help="Tipo de pooling")
+    parser.add_argument("--hidden_dim", type=int, default=512, help="Dimensão da camada oculta (0 para linear direta)")
+    parser.add_argument("--dropout", type=float, default=0.4, help="Taxa de dropout da cabeça")
     parser.add_argument("--num_dropout_samples", type=int, default=4, help="Número de amostras de multi-sample dropout")
-    parser.add_argument("--unfreeze_layers", type=int, default=0, help="Número de últimas camadas do BerTimbau a descongelar (0 = congelado)")
-    parser.add_argument("--backbone_lr", type=float, default=2e-5, help="Taxa de aprendizado para camadas descongeladas do BerTimbau")
+    parser.add_argument("--unfreeze_layers", type=int, default=4, help="Número de últimas camadas do backbone a descongelar (0 = congelado)")
+    parser.add_argument("--backbone_lr", type=float, default=4.5251e-5, help="Taxa de aprendizado para camadas descongeladas do backbone")
     parser.add_argument("--output_dir", type=str, default="final_model", help="Diretório para salvar o modelo")
     parser.add_argument("--thresholds_from", type=str, default=None, help="Caminho para config.json (ex.: validation_model/config.json) com limiares calibrados")
     parser.add_argument("--seed", type=int, default=42, help="Seed global")
@@ -162,7 +162,7 @@ def main():
         "num_dropout_samples": args.num_dropout_samples,
         "unfreeze_layers": args.unfreeze_layers,
     }
-    model = BerTimbauTransferLearning(**model_kwargs)
+    model = TransformerTransferLearning(**model_kwargs)
     pos_weight = compute_pos_weight(df[LABEL_COLS].values, max_weight=args.max_pos_weight)
 
     ta_params = inspect.signature(TrainingArguments.__init__).parameters

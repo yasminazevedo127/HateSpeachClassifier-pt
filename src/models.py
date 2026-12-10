@@ -1,19 +1,18 @@
 import torch
 import torch.nn as nn
 from transformers import AutoModel
-from transformers.modeling_outputs import SequenceClassifierOutput
 
-class BerTimbauTransferLearning(nn.Module):
+class TransformerTransferLearning(nn.Module):
     def __init__(
         self, 
-        model_name="neuralmind/bert-base-portuguese-cased", 
+        model_name="cardiffnlp/twitter-xlm-roberta-base", 
         num_labels=13, 
         num_last_layers=4, 
-        pooling="mean_max", 
-        hidden_dim=256, 
-        dropout=0.3,
+        pooling="mean", 
+        hidden_dim=512, 
+        dropout=0.4,
         num_dropout_samples=4,
-        unfreeze_layers=0
+        unfreeze_layers=4
     ):
         super().__init__()
         assert pooling in {"mean", "mean_max"}
@@ -71,20 +70,16 @@ class BerTimbauTransferLearning(nn.Module):
         return self.out(h)
 
     def forward(self, input_ids, attention_mask, token_type_ids=None):
+        backbone_inputs = {"input_ids": input_ids, "attention_mask": attention_mask}
+        if token_type_ids is not None:
+            backbone_inputs["token_type_ids"] = token_type_ids
+
         if self._unfrozen_count > 0:
-            outputs = self.bert(
-                input_ids=input_ids,
-                attention_mask=attention_mask,
-                token_type_ids=token_type_ids,
-            )
+            outputs = self.bert(**backbone_inputs)
             hidden = torch.stack(outputs.hidden_states[-self.num_last_layers:])
         else:
             with torch.no_grad():
-                outputs = self.bert(
-                    input_ids=input_ids,
-                    attention_mask=attention_mask,
-                    token_type_ids=token_type_ids,
-                )
+                outputs = self.bert(**backbone_inputs)
                 hidden = torch.stack(outputs.hidden_states[-self.num_last_layers:])
 
         w = torch.softmax(self.layer_logits, dim=0).view(-1, 1, 1, 1)
@@ -98,3 +93,7 @@ class BerTimbauTransferLearning(nn.Module):
         else:
             logits = self._head(feats)
         return logits
+
+
+# Alias de retrocompatibilidade para scripts e checkpoints anteriores
+BerTimbauTransferLearning = TransformerTransferLearning

@@ -24,13 +24,13 @@
 ---
 
 ## 1. Visão Geral
-- **Projeto:** Classificador multirrótulo de discurso de ódio em português baseado em **BerTimbau** (`neuralmind/bert-base-portuguese-cased`) com PyTorch, HuggingFace `transformers`, DVC (Azure Blob Storage) e Weights & Biases (`HateSpeachClassifier-pt`).
-- **Branch ativa de desenvolvimento:** `exp/bertimbau-multilabel`.
+- **Projeto:** Classificador multirrótulo de discurso de ódio em português com modelo final baseado em **Twitter-XLM-RoBERTa** (`cardiffnlp/twitter-xlm-roberta-base`) e baseline comparativo em **BerTimbau** (`neuralmind/bert-base-portuguese-cased`), usando PyTorch, HuggingFace `transformers`, DVC (Azure Blob Storage) e Weights & Biases (`HateSpeachClassifier-pt`).
+- **Branch ativa de desenvolvimento:** `exp/xlm-roberta-multilabel` (preparação para `main`; `exp/bertimbau-multilabel` preserva o histórico inicial do BerTimbau).
 
 ---
 
 ## 2. Estrutura do Repositório
-- `src/models.py`: arquitetura PyTorch `BerTimbauTransferLearning` (soma ponderada das últimas `num_last_layers` camadas, pooling `mean` ou `mean_max`, cabeça `LayerNorm -> Dropout -> [Linear+GELU] -> Linear`, multi-sample dropout e suporte a fine-tuning parcial via `unfreeze_layers`).
+- `src/models.py`: arquitetura PyTorch `TransformerTransferLearning` (com alias `BerTimbauTransferLearning` para retrocompatibilidade; soma ponderada das últimas `num_last_layers` camadas, pooling `mean` ou `mean_max`, cabeça `LayerNorm -> Dropout -> [Linear+GELU] -> Linear`, multi-sample dropout e suporte a fine-tuning parcial via `unfreeze_layers`).
 - `src/utils.py`: `load_table`, `multilabel_split` (estratificado via `iterative-stratification`), `compute_pos_weight`, `tune_thresholds` e `multilabel_metrics`.
 - `src/data_preprocessor.py`: utilitários de limpeza de texto (`HateSpeechPreprocessor`) e ingestão legada (`DatasetHateSpeechPT`).
 - `validation_pipeline.py`: validação estratificada, Early Stopping (`patience=3`, teto padrão `20` épocas), calibração de limiares por classe, métricas por época e tabela/gráficos nativos no W&B.

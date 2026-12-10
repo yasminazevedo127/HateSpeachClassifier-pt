@@ -9,7 +9,7 @@ from sklearn.metrics import f1_score, precision_score, recall_score, average_pre
 from transformers import AutoTokenizer, DataCollatorWithPadding
 from torch.utils.data import DataLoader
 
-from src.models import BerTimbauTransferLearning
+from src.models import TransformerTransferLearning
 from src.utils import load_table, multilabel_metrics
 
 LABEL_COLS = [
@@ -53,7 +53,7 @@ def main():
     model_dir = Path(args.model_dir)
     meta = json.loads((model_dir / "config.json").read_text())
     
-    model = BerTimbauTransferLearning(**meta["model_kwargs"])
+    model = TransformerTransferLearning(**meta["model_kwargs"])
     model.load_state_dict(torch.load(model_dir / "head.pt", map_location="cpu"), strict=False)
     model.to(device)
     model.eval()
