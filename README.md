@@ -15,6 +15,9 @@ HateSpeachClassifier-pt/
 │   ├── test.csv.dvc
 │   ├── train.csv.dvc
 │   └── train_augmented.csv.dvc
+├── docs/
+│   ├── TRAINING.md
+│   └── images/
 ├── hpc/
 │   ├── run_hpc.sh
 │   ├── run_sweep_hpc.sh
@@ -61,6 +64,7 @@ HateSpeachClassifier-pt/
 *   `models/*.dvc`: Ponteiros DVC dos modelos finais treinados (`models/final_model` e `models/final_xlmr`).
 *   `data/*.dvc`: Ponteiros DVC dos conjuntos de dados (`train.csv`, `test.csv`, `train_augmented.csv`, `synthetic_dataset.csv`, `dummy_vote.csv`).
 *   `data/README.md`: Documentação do pré-processamento, agrupamento de classes raras e *prompt* do *data augmentation*.
+*   `docs/TRAINING.md`: Documentação detalhada do treinamento, gráficos do W&B e discussão científica das métricas.
 *   `.env.example`: Modelo das variáveis de ambiente necessárias para o projeto.
 
 ---
@@ -216,6 +220,8 @@ Resultados obtidos sob o mesmo protocolo experimental (mesma cabeça customizada
 | **Subset Accuracy** | 73,48% | **75,99%** |
 | **Hamming Accuracy** | 94,74% | **95,44%** |
 
+> Para acompanhar as curvas de treino/validação, a busca de hiperparâmetros via W&B Sweeps e a discussão das métricas à luz da literatura (incluindo Bäumler et al., 2025 e Von Helde et al., 2025), consulte **[docs/TRAINING.md](docs/TRAINING.md)**.
+
 ---
 
 ## Monitoramento (Weights & Biases)
@@ -267,3 +273,14 @@ SWEEP_ID=entidade/HateSpeachClassifier-pt/xxxxxxxx SWEEP_COUNT=10 sbatch --array
 # Ou rodar diretamente no shell:
 hpc/run_sweep_hpc.sh entidade/HateSpeachClassifier-pt/xxxxxxxx
 ```
+
+---
+
+## Referências e Recursos
+
+* **Dataset TuPYe:** [TuPyE Expanded Brazilian Hate Speech Dataset](https://github.com/Silly-Machine/TuPyE-Expanded-Brazilian-Hate-Speech-Dataset.git)
+* **Modelo Base (BerTimbau):** [neuralmind/bert-base-portuguese-cased](https://huggingface.co/neuralmind/bert-base-portuguese-cased)
+* **Modelo Final (Twitter-XLM-RoBERTa):** [cardiffnlp/twitter-xlm-roberta-base](https://huggingface.co/cardiffnlp/twitter-xlm-roberta-base)
+* **Explicabilidade:** [SHAP Documentation](https://shap.readthedocs.io/en/latest/)
+* **Survey Multirrótulo:** Bäumler et al. (2025) — *A Survey of Machine Learning Models and Datasets for the Multi-label Classification of Textual Hate Speech in English* (`arXiv:2504.08609`).
+* **Abordagem Multilabel/Multiclasse em pt-BR:** Von Helde et al. (2025) — *Análise e classificação de discurso de ódio online: uma abordagem multilabel e multiclasse com deep learning* (*Brazilian Journal of Development*, v. 11, n. 5).
